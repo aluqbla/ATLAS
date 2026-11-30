@@ -628,6 +628,31 @@
     .atlas-plan-form input[type="date"] {font-size:13px;padding-left:5px;padding-right:5px;}
     .atlas-plan-form__dias {gap:3px;}
   }
+  /* 5.9.5 — Fichas de propuestas. Componentes canónicos de métricas, navegación y gráfica. */
+  .atlas-plan-ficha [hidden],.atlas-plan-ficha[hidden] {display:none!important;}
+  .atlas-plan-ficha {width:100%;}
+  .atlas-plan-ficha .atlas-actividad-interior__titulo {text-overflow:ellipsis;}
+  .atlas-plan-ficha__apartado {margin:13px 0 10px;min-width:0;}
+  .atlas-plan-ficha__apartado .atlas-hoy-seccion__titulo {margin:0 0 6px;}
+  /* Revisión 5.9.5: ritmo en rango con margen propio, sin reducir el resto de métricas. */
+  .atlas-plan-ficha .atlas-hoy-metrica[data-ritmo-rango="true"] {padding-inline:7px;}
+  .atlas-plan-ficha .atlas-hoy-metrica[data-ritmo-rango="true"] .atlas-hoy-metrica__dato {font-size:calc(var(--atlas-metrica-dato) * .84);font-variant-numeric:tabular-nums;}
+  .atlas-plan-ficha__bloque {display:block;}
+  .atlas-plan-ficha__bloque + .atlas-plan-ficha__bloque {margin-top:5px;}
+  .atlas-plan-ficha__bloque strong {font-weight:750;}
+  .atlas-plan-ficha__texto {font-size:15px;line-height:1.48;margin:0;font-weight:600;overflow-wrap:anywhere;}
+  .atlas-plan-ficha__ejercicios {list-style:none;padding:0;margin:0;display:grid;gap:11px;}
+  .atlas-plan-ficha__ejercicios li {min-width:0;padding:0;margin:0;}
+  .atlas-plan-ficha__ejercicios strong {font-size:16px;font-weight:730;overflow-wrap:anywhere;}
+  .atlas-plan-ficha__ejercicios p {font-size:14px;line-height:1.45;margin:3px 0 0;overflow-wrap:anywhere;}
+  .atlas-plan-ficha__ejercicios small {display:block;color:#a8a8b4;font-size:13px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere;}
+  .atlas-plan-ficha__acciones {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 0;}
+  .atlas-plan-ficha__acciones .atlas-plan-boton {padding:8px 3px;font-size:14px;}
+  .atlas-plan-ficha__seleccion {font-size:13px;line-height:1.4;margin:5px 0;color:#fff;overflow-wrap:anywhere;}
+  .atlas-plan-ficha .atlas-vueltas__barra {flex-shrink:1;}
+  .atlas-plan-ficha .atlas-vueltas__barra[data-sin-ritmo="true"] {border-radius:0;}
+  .atlas-plan-ficha .atlas-vueltas__grafico {margin-bottom:3px;}
+  .atlas-plan-ficha #atlas-plan-ficha-leyenda {margin:2px 0 0;font-size:11px;}
 </style>
 </head><body>
 <div class="atlas-frame"><header class="atlas-header">
@@ -855,6 +880,33 @@
   </div>
   <button id="atlas-plan-gestion-atras" class="atlas-atras-inferior" type="button">Atrás</button>
 </section>
+<section id="atlas-plan-ficha" class="atlas-actividad-interior atlas-pagina-sin-cabecera atlas-plan-ficha" hidden aria-labelledby="atlas-plan-ficha-titulo">
+  <button id="atlas-plan-ficha-volver" class="atlas-control-icon atlas-atras-superior" type="button" aria-label="Volver a Entrenamientos" title="Volver"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 4-8 8 8 8"/></svg></button>
+  <h2 id="atlas-plan-ficha-titulo" class="atlas-actividad-interior__titulo"></h2>
+  <section id="atlas-plan-ficha-metricas" class="atlas-hoy-metricas atlas-plan__contadores atlas-divisiones-cortas" aria-label="Resumen del entrenamiento"></section>
+  <section class="atlas-plan-ficha__apartado" aria-labelledby="atlas-plan-ficha-estructura-titulo">
+    <h3 id="atlas-plan-ficha-estructura-titulo" class="atlas-hoy-seccion__titulo">Estructura</h3>
+    <p id="atlas-plan-ficha-estructura" class="atlas-plan-ficha__texto"></p>
+    <ol id="atlas-plan-ficha-ejercicios" class="atlas-plan-ficha__ejercicios" hidden></ol>
+  </section>
+  <section id="atlas-plan-ficha-bloques" class="atlas-vueltas" aria-label="Gráfica de bloques propuestos" hidden>
+    <div id="atlas-plan-ficha-grafico" class="atlas-vueltas__grafico" aria-label="Ritmo previsto de los bloques"></div>
+    <p id="atlas-plan-ficha-leyenda" class="atlas-plan-form__nota"></p>
+    <p id="atlas-plan-ficha-seleccion" class="atlas-plan-ficha__seleccion" aria-live="polite" hidden></p>
+  </section>
+  <p id="atlas-plan-ficha-grafico-nota" class="atlas-plan-form__nota" hidden></p>
+  <section class="atlas-plan-ficha__apartado" aria-labelledby="atlas-plan-ficha-objetivo-titulo">
+    <h3 id="atlas-plan-ficha-objetivo-titulo" class="atlas-hoy-seccion__titulo">Objetivo</h3>
+    <p id="atlas-plan-ficha-objetivo" class="atlas-plan-ficha__texto"></p>
+  </section>
+  <p id="atlas-plan-ficha-aviso" class="atlas-plan-form__nota" role="status">Las modificaciones de entrenamientos aún no están disponibles.</p>
+  <div class="atlas-plan-ficha__acciones">
+    <button class="atlas-plan-boton" type="button" disabled aria-describedby="atlas-plan-ficha-aviso">Editar</button>
+    <button class="atlas-plan-boton" type="button" disabled aria-describedby="atlas-plan-ficha-aviso">Mover</button>
+    <button class="atlas-plan-boton atlas-plan-boton--rojo" type="button" disabled aria-describedby="atlas-plan-ficha-aviso">Eliminar</button>
+  </div>
+  <button id="atlas-plan-ficha-atras" class="atlas-atras-inferior" type="button">Atrás</button>
+</section>
 <section id="atlas-plan-formulario" class="atlas-plan-interior atlas-pagina-sin-cabecera" hidden aria-labelledby="atlas-plan-form-titulo">
   <button id="atlas-plan-form-volver" class="atlas-control-icon atlas-atras-superior" type="button" aria-label="Cancelar y volver a Plan" title="Volver"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 4-8 8 8 8"/></svg></button>
   <h2 id="atlas-plan-form-titulo" class="atlas-plan-interior__titulo">Crear plan</h2>
@@ -1041,7 +1093,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.92</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.94</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.67</strong></div>
     </div>
   </details>
@@ -6197,6 +6249,338 @@ const ATLASPLANCONFIG = (() => {
   return Object.freeze({leer,crear,editar,retirar,borrador,analizar,configValida,parseTiempo,mostrarTiempo,idNuevo,hoy,dia,diaSemana,claveConfirmacion,DIAS,DISTANCIAS,sumar,lunes,semanaEnPlan,semanaInicial,numeroSemana,semana,semanaBorrador,analizarSemana,guardarSemana});
 })();
 </script>
+<script id="atlas-plan-fichas-modelo">
+/* 5.9.5 — Contrato transitorio de PRESENTACIÓN, independiente del motor.
+   No son registros IndexedDB ni resultados calculados del corredor.
+   Unidades SI: metros, segundos, segundos/km; null/ausencia = dato desconocido.
+   Bloques de carrera: hojas explícitas y grupos {repeticiones,bloques}.
+   Un descanso parado se declara con modalidad pausa; no tiene ritmo ni distancia.
+   Duraciones estimadas incluyen recuperaciones y transiciones documentadas.
+   No convertir rangos de ritmo a una duración ficticia.
+   fin: distancia / tiempo / lap. La dosis alternativa, si existe, es una estimación.
+   El enfriamiento terminal acaba por Lap; su distancia prevista conserva el objetivo entero,
+   sin garantizar la distancia realmente ejecutada. */
+const ATLASPLANFICHASMODELO=(()=>{
+  'use strict';
+  const oficial=[5000,10000,21097.5,42195],fases=['calentamiento','principal','recuperacion','enfriamiento'];
+  const modalidades=['carrera','trote','caminar','pausa'];
+  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),nulo=x=>x===null||x===undefined;
+  function fallo(c){throw new TypeError('Ficha no válida: '+c);}
+  function texto(x,c,max,obligatorio=false){
+    if(nulo(x)){if(obligatorio)fallo(c);return null;}
+    if(typeof x!=='string'||!x.trim()||x.trim().length>max)fallo(c);return x.trim();
+  }
+  function numero(x,c,min,max,entero=false){
+    if(nulo(x))return null;
+    if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max||(entero&&!Number.isSafeInteger(x)))fallo(c);
+    return x;
+  }
+  const segundos=(x,c)=>numero(x,c,1,86400,true);
+  const metros=(x,c)=>numero(x,c,0,1000000);
+  function rango(x,c,min=1,max=86400){
+    if(nulo(x))return null;if(!obj(x))fallo(c);
+    const a=numero(x.min,c,min,max,true),b=numero(x.max,c,min,max,true);
+    if(a===null||b===null||b<a)fallo(c);
+    return {min:a,max:b};
+  }
+  function igual(a,b){return Math.abs(a-b)<1e-6;}
+  function sumaConocida(xs,k){return xs.length&&xs.every(x=>x[k]!==null)?xs.reduce((s,x)=>s+x[k],0):null;}
+  function total(suministrado,calculado,minimo,c){
+    if(suministrado!==null&&calculado!==null&&!igual(suministrado,calculado))fallo(c+' no coincide con los bloques');
+    if(suministrado!==null&&suministrado+1e-6<minimo)fallo(c+' inferior al subtotal conocido');
+    return suministrado??calculado;
+  }
+  function normalizar(x){
+    if(!obj(x)||!['carrera','fuerza'].includes(x.tipo))fallo('tipo');
+    const base={tipo:x.tipo,titulo:texto(x.titulo,'título',160,true),objetivo:texto(x.objetivo,'objetivo',1000),tiempo_s:segundos(x.tiempo_s,'tiempo total')};
+    if(x.tipo==='fuerza'){
+      if(!nulo(x.ejercicios)&&(!Array.isArray(x.ejercicios)||x.ejercicios.length>100))fallo('ejercicios');
+      const ejercicios=(x.ejercicios??[]).map((e,i)=>{
+        const k='ejercicio '+(i+1);if(!obj(e))fallo(k);
+        const reps=rango(e.repeticiones,k+' repeticiones',1,1000),dur=segundos(e.duracion_s,k+' duración');
+        if(reps&&dur!==null)fallo(k+' repeticiones o duración');
+        return {nombre:texto(e.nombre,k+' nombre',160,true),series:numero(e.series,k+' series',1,100,true),repeticiones:reps,duracion_s:dur,
+          descanso_s:numero(e.descanso_s,k+' descanso',0,86400,true),intensidad:texto(e.intensidad,k+' intensidad',160),peso_kg:numero(e.peso_kg,k+' peso',0,2000)};
+      });
+      const series=sumaConocida(ejercicios,'series');
+      // Descanso explícito entre series: solo límite inferior, no estimar lo que falta.
+      const minimo=ejercicios.reduce((acc,e)=>acc+(e.series===null?0:e.series*(e.duracion_s??0)+Math.max(0,e.series-1)*(e.descanso_s??0)),0);
+      if(base.tiempo_s!==null&&base.tiempo_s<minimo)fallo('tiempo total inferior a la duración mínima conocida de fuerza');
+      return {...base,ejercicios,numEjercicios:ejercicios.length||null,series};
+    }
+    if(!['continua','bloques','competicion'].includes(x.formato))fallo('formato de carrera');
+    if(!nulo(x.bloques)&&(!Array.isArray(x.bloques)||x.bloques.length>500))fallo('bloques');
+    const hojas=[];
+    function secuencia(list,nivel=0){
+      if(nivel>5||!Array.isArray(list)||list.length>500)fallo('estructura de bloques');
+      return list.map(b=>{
+        if(!obj(b))fallo('bloque');
+        if('bloques' in b){
+          const rep=numero(b.repeticiones,'repeticiones',1,100,true);if(rep===null||!Array.isArray(b.bloques)||!b.bloques.length)fallo('grupo');
+          const desde=hojas.length,partes=secuencia(b.bloques,nivel+1),grupo=hojas.slice(desde);
+          if(desde+grupo.length*rep>500)fallo('demasiados bloques');
+          for(let i=1;i<rep;i++)hojas.push(...grupo);
+          return {repeticiones:rep,bloques:partes};
+        }
+        if(!fases.includes(b.fase)||!modalidades.includes(b.modalidad))fallo('fase o modalidad de bloque');
+        const fase=b.fase,modalidad=b.modalidad,d=metros(b.distancia_m,'distancia de bloque'),t=segundos(b.duracion_s,'duración de bloque'),r=rango(b.ritmo,'ritmo de bloque');
+        if(modalidad==='pausa'){
+          if(fase!=='recuperacion'||d!==null&&d!==0||r!==null)fallo('pausa parada');
+        }else if(d===0)fallo('distancia de bloque');
+        // Los componentes que se han indicado necesitan una dosis explícita.
+        if((d===null||d===0)&&t===null)fallo('bloque sin distancia o duración');
+        // La condición de finalización distingue una distancia o tiempo prescrito de la estimación complementaria.
+        // Compatibilidad con los datos de prueba anteriores: recuperación por tiempo si lo declara;
+        // resto por distancia si se conoce, excepto enfriamiento, que termina por Lap.
+        const fin=b.fin??(fase==='enfriamiento'?'lap':fase==='recuperacion'&&t!==null?'tiempo':d>0?'distancia':'tiempo');
+        if(!['distancia','tiempo','lap'].includes(fin))fallo('condición de finalización');
+        if((fase==='enfriamiento')!==(fin==='lap'))fallo('finalización Lap reservada al enfriamiento');
+        if(fin==='distancia'&&!(d>0)||fin==='tiempo'&&t===null)fallo('dosis de la condición de finalización');
+        const hoja={fase,modalidad,distancia_m:modalidad==='pausa'?0:d,duracion_s:t,ritmo:r,fin};
+        if(hojas.length>=500)fallo('demasiados bloques');hojas.push(hoja);return hoja;
+      });
+    }
+    const bloques=secuencia(x.bloques??[]);
+    // Un único final manual terminal: no añadir pulsaciones Lap dentro de repeticiones.
+    if(hojas.some((b,i)=>b.fin==='lap'&&i!==hojas.length-1))fallo('el enfriamiento Lap debe ser el último bloque');
+    const dTotal=total(metros(x.distancia_m,'distancia total'),sumaConocida(hojas,'distancia_m'),hojas.reduce((s,b)=>s+(b.distancia_m??0),0),'distancia total');
+    const tTotal=total(base.tiempo_s,sumaConocida(hojas,'duracion_s'),hojas.reduce((s,b)=>s+(b.duracion_s??0),0),'tiempo total');
+    if(dTotal!==null&&(!(dTotal>0)||(x.formato==='competicion'?!oficial.includes(dTotal):!Number.isSafeInteger(dTotal/1000))))fallo('distancia total: km enteros salvo distancia oficial de competición');
+    if(tTotal!==null&&tTotal>86400)fallo('tiempo total');
+    const ritmo=rango(x.ritmo,'ritmo de referencia');
+    const grafico=datosGrafico(x.formato,hojas);
+    return {...base,formato:x.formato,distancia_m:dTotal,tiempo_s:tTotal,ritmo,bloques,hojas,grafico};
+  }
+  function datosGrafico(formato,hojas){
+    if(formato==='continua'||!hojas.length)return {barras:[],unidad:null,nota:null};
+    const distintos=new Set(hojas.filter(b=>b.ritmo).map(b=>b.ritmo.min+'|'+b.ritmo.max));
+    if(distintos.size<2)return {barras:[],unidad:null,nota:formato==='bloques'&&hojas.length>1&&hojas.some(b=>!b.ritmo&&b.modalidad!=='pausa')?'Gráfica pendiente: faltan ritmos de los bloques.':null};
+    const distancia=hojas.every(b=>b.distancia_m!==null&&b.distancia_m>0);
+    const duracion=hojas.every(b=>b.duracion_s!==null&&b.duracion_s>0);
+    if(!distancia&&!duracion)return {barras:[],unidad:null,nota:'Gráfica pendiente: faltan distancias o duraciones comparables de los bloques.'};
+    const unidad=distancia?'distancia':'duración',campo=distancia?'distancia_m':'duracion_s';
+    return {unidad,nota:null,barras:hojas.map(b=>({...b,ancho:b[campo],representativo:b.ritmo?(b.ritmo.min+b.ritmo.max)/2:null}))};
+  }
+  return Object.freeze({normalizar});
+})();
+</script>
+<script id="atlas-plan-fichas-vista">
+/* 5.9.5 — Vista de lectura. No tiene acceso al repositorio, al motor ni a Garmin. */
+const ATLASPLANFICHAS=(()=>{
+  'use strict';
+  const el=id=>document.getElementById('atlas-plan-ficha'+(id?'-'+id:''));
+  const pagina=el(''),titulo=el('titulo'),metricas=el('metricas');
+  const node=(tag,clase,txt)=>{const n=document.createElement(tag);if(clase)n.className=clase;if(txt!=null)n.textContent=txt;return n;};
+  const num=(n,dec=4)=>n.toLocaleString('es-ES',{maximumFractionDigits:dec});
+  const tiempo=n=>{const s=Math.round(n),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(r).padStart(2,'0'):m+':'+String(r).padStart(2,'0');};
+  const duracion=n=>{if(n===null)return '—';if(n===0)return '0 s';const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return [h?h+' h':null,m?m+' min':null,s?s+' s':null].filter(Boolean).join(' ');};
+  const ritmo=r=>r?tiempo(r.min)+(r.max===r.min?'':'–'+tiempo(r.max)):'—';
+  const distancia=n=>n===null?'—':n>=1000?num(n/1000)+' km':num(n)+' m';
+  const rango=r=>r.min===r.max?String(r.min):r.min+'–'+r.max;
+  const etiquetas={calentamiento:'WU',enfriamiento:'CD',recuperacion:'R',principal:''},nombres={calentamiento:'Calentamiento',enfriamiento:'Enfriamiento',recuperacion:'Recuperación',principal:'Bloque principal'};
+  const modos={carrera:'carrera',trote:'trote',caminar:'caminando',pausa:'parado'};
+  let anterior=null,ajustarGrafico=null;
+  function tiempoBreve(n){
+    if(n===null)return '—';
+    if(n===0)return '0″';
+    const horas=Math.floor(n/3600),min=Math.floor(n%3600/60),seg=n%60;
+    return [horas?horas+' h':null,min?min+'′':null,seg?seg+'″':null].filter(Boolean).join(' ');
+  }
+  function dosis(b){
+    if(b.fin==='tiempo')return tiempoBreve(b.duracion_s);
+    if(b.fin==='distancia')return distancia(b.distancia_m);
+    return b.distancia_m>0?distancia(b.distancia_m):b.duracion_s!==null?tiempoBreve(b.duracion_s):'—';
+  }
+  function contenidoBloque(b,s){
+    if(b.bloques){
+      const [principal,recuperacion]=b.bloques;
+      // Caso habitual: el texto conserva el número exacto de repeticiones y de recuperaciones.
+      if(b.bloques.length===2&&principal.fase==='principal'&&recuperacion.fase==='recuperacion'){
+        return b.repeticiones+' × '+contenidoBloque(principal,s)+' · '+contenidoBloque(recuperacion,s);
+      }
+      // Estructuras complejas conservan su orden y agrupación; no inventar ni omitir pasos.
+      return b.repeticiones+' × ('+b.bloques.map(x=>contenidoBloque(x,s)).join(' + ')+')';
+    }
+    let t;
+    if(b.fin==='lap')t=s.distancia_m!==null?'hasta '+num(s.distancia_m/1000)+' km':dosis(b)+' previstos';
+    else if(b.fase==='recuperacion')t='R'+(b.fin==='distancia'?' ':'')+dosis(b);
+    else t=dosis(b);
+    if(b.fase==='recuperacion'||b.modalidad!=='carrera')t+=' '+modos[b.modalidad];
+    if(b.ritmo)t+=' @ '+ritmo(b.ritmo)+' min/km';
+    if(b.fin==='lap')t+=' · pulsar Lap';
+    return t;
+  }
+  function fasesDe(b){
+    return b.bloques?b.bloques.flatMap(fasesDe):[b.fase];
+  }
+  function estructuraPorFases(s,texto){
+    const fases={calentamiento:['🔥 Calentamiento:','calentamiento'],principal:['⚡ Bloque principal:','principal'],enfriamiento:['❄️ Enfriamiento:','enfriamiento']};
+    const grupos=[];
+    for(const b of s.bloques){
+      const fs=fasesDe(b),fase=fs.every(f=>f==='calentamiento')?'calentamiento':fs.every(f=>f==='enfriamiento')?'enfriamiento':'principal';
+      const anterior=grupos.at(-1);
+      if(anterior?.fase===fase)anterior.pasos.push(b);
+      else grupos.push({fase,pasos:[b]});
+    }
+    // Un renglón por fase presente; los grupos complejos respetan el orden real.
+    texto.replaceChildren();
+    for(const g of grupos){
+      const fila=node('span','atlas-plan-ficha__bloque'),label=node('strong',null,fases[g.fase][0]+' ');
+      fila.append(label,node('span',null,g.pasos.map(b=>contenidoBloque(b,s)).join(' + ')));
+      texto.append(fila);
+    }
+  }
+  function textoBloque(b,s){
+    if(b.bloques)return b.repeticiones+' × ('+b.bloques.map(x=>textoBloque(x,s)).join(' + ')+')';
+    const pref=b.fase==='recuperacion'?'':etiquetas[b.fase];
+    return (pref?pref+' ':'')+contenidoBloque(b,s);
+  }
+  function metrica(label,valor,unidad=''){
+    const caja=node('div','atlas-hoy-metrica'),l=node('span','atlas-hoy-metrica__rotulo',label),v=node('span','atlas-hoy-metrica__dato',valor);
+    if(unidad&&valor!=='—')v.append(node('span','unidad',' '+unidad));
+    caja.append(l,v);return caja;
+  }
+  function resumen(s){
+    metricas.replaceChildren(...(s.tipo==='carrera'?[
+      metrica('Distancia',s.distancia_m===null?'—':num(s.distancia_m/1000),'km'),
+      metrica('Tiempo est.',s.tiempo_s===null?'—':tiempo(s.tiempo_s)),
+      metrica('Ritmo',ritmo(s.ritmo),'min/km')
+    ]:[
+      metrica('Duración est.',s.tiempo_s===null?'—':tiempo(s.tiempo_s)),
+      metrica('Ejercicios',s.numEjercicios===null?'—':String(s.numEjercicios)),
+      metrica('Series totales',s.series===null?'—':String(s.series))
+    ]));
+    if(s.tipo==='carrera'){
+      const ref=metricas.lastElementChild;
+      if(s.ritmo&&s.ritmo.min!==s.ritmo.max)ref.dataset.ritmoRango='true';
+      ref.title=s.formato==='continua'?'Ritmo global previsto':'Ritmo de referencia del trabajo principal';
+    }
+  }
+  function mostrarEstructura(s){
+    const texto=el('estructura'),lista=el('ejercicios');
+    lista.replaceChildren();lista.hidden=s.tipo!=='fuerza'||!s.ejercicios.length;
+    texto.hidden=s.tipo==='fuerza'&&s.ejercicios.length>0;
+    if(s.tipo==='carrera'&&s.bloques.length){
+      if(s.formato==='bloques'||s.formato==='competicion'&&s.bloques.some(b=>fasesDe(b).some(f=>f!=='principal')))estructuraPorFases(s,texto);
+      else texto.textContent=s.bloques.map(b=>textoBloque(b,s)).join(' + ');
+    }else texto.textContent='Estructura no disponible';
+    if(s.tipo==='fuerza'){
+      for(const e of s.ejercicios){
+        const li=node('li',null),nombre=node('strong',null,e.nombre);
+        const carga=e.repeticiones?rango(e.repeticiones)+' rep.':e.duracion_s!==null?duracion(e.duracion_s):'—';
+        const linea=(e.series===null?'—':String(e.series))+' × '+carga;
+        const detalle=['Descanso: '+duracion(e.descanso_s),'Intensidad: '+(e.intensidad??'—')];
+        if(e.peso_kg!==null)detalle.push('Peso: '+num(e.peso_kg)+' kg');
+        li.append(nombre,node('p',null,linea),node('small',null,detalle.join(' · ')));lista.append(li);
+      }
+    }
+  }
+  function azulRitmo(s){
+    // Misma escala de color absoluta de las vueltas de actividades realizadas.
+    const p=Math.min(420,Math.max(210,s));
+    return 'hsl(211 100% '+(14+(p-210)/210*72).toFixed(1)+'%)';
+  }
+  function dibujar(s){
+    const seccion=el('bloques'),graf=el('grafico'),leyenda=el('leyenda'),seleccion=el('seleccion'),nota=el('grafico-nota');
+    graf.replaceChildren();leyenda.textContent='';seleccion.hidden=true;seleccion.textContent='';nota.hidden=true;nota.textContent='';seccion.hidden=true;ajustarGrafico=null;
+    if(s.tipo!=='carrera')return;
+    const g=s.grafico;
+    if(!g.barras.length){
+      if(g.nota){nota.textContent=g.nota;nota.hidden=false;}
+      return;
+    }
+    seccion.hidden=false;
+    const validos=g.barras.filter(x=>x.ritmo);
+    const techo=Math.max(0,Math.floor(Math.min(...validos.map(b=>b.ritmo.min))/10)*10-20);
+    const lento=Math.max(techo+40,Math.ceil(Math.max(...validos.map(b=>b.ritmo.max))/10)*10+20);
+    const eje=node('div','atlas-vueltas__eje'),scroll=node('div','atlas-vueltas__grafico-scroll');
+    const rejilla=node('div','atlas-vueltas__rejilla'),barras=node('div','atlas-vueltas__barras');
+    for(let i=0;i<5;i++){
+      eje.append(node('span',null,tiempo(techo+(lento-techo)*i/4)));
+      const linea=node('span',null);linea.style.top=(i*25)+'%';rejilla.append(linea);
+    }
+    let activa=-1;
+    for(const [i,b] of g.barras.entries()){
+      const bar=node('button','atlas-vueltas__barra');bar.type='button';bar.dataset.vuelta=String(i+1);
+      const representativo=b.representativo,fraccion=representativo===null?.04:Math.max(.04,Math.min(1,(lento-representativo)/(lento-techo)));
+      bar.style.setProperty('--atlas-barra-alto',100*fraccion+'%');
+      bar.style.setProperty('--atlas-barra-color',representativo===null?'#62626d':azulRitmo(representativo));
+      bar.style.flexGrow=String(b.ancho);
+      if(representativo===null)bar.dataset.sinRitmo='true';
+      const detalles=['Bloque '+(i+1)+' · '+nombres[b.fase],b.distancia_m>0?distancia(b.distancia_m):null,b.duracion_s!==null?duracion(b.duracion_s):null,b.modalidad!=='carrera'?modos[b.modalidad]:null,b.ritmo?ritmo(b.ritmo)+' min/km':b.modalidad==='pausa'?'Sin ritmo (pausa parada)':'Ritmo no disponible',b.fin==='lap'?'Final manual: botón Lap':b.fin==='tiempo'?'Final por tiempo':'Final por distancia'].filter(Boolean).join(' · ');
+      bar.setAttribute('aria-label',detalles);bar.title=detalles;bar.setAttribute('aria-pressed','false');
+      bar.addEventListener('click',()=>{
+        activa=activa===i?-1:i;
+        [...barras.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j===activa)));
+        seleccion.hidden=activa===-1;seleccion.textContent=activa===-1?'':detalles;
+      });barras.append(bar);
+    }
+    scroll.append(rejilla,barras);graf.append(eje,scroll);
+    leyenda.textContent='Anchura por '+g.unidad+(g.barras.some(b=>b.ritmo&&b.ritmo.min!==b.ritmo.max)?' · Altura: punto medio del rango':'')+(g.barras.some(b=>!b.ritmo)?' · Gris: sin ritmo':'')+(g.barras.some(b=>b.fin==='lap')?' · Enfriamiento previsto hasta Lap':'')+'.';
+    // Pinza, doble toque/clic y Ctrl/⌘+rueda según las gráficas canónicas.
+    let zoom=1,gesto=null;
+    function ajustar(z=zoom,ancla=null,centro=null){
+      zoom=Math.max(1,Math.min(8,z));const w=scroll.clientWidth;if(!w)return;
+      barras.style.width=(w*zoom)+'px';barras.style.gap=Math.min(3,w*zoom/Math.max(1,barras.children.length)*.12)+'px';scroll.classList.toggle('con-zoom',zoom>1.002);
+      const disponible=Math.max(0,scroll.scrollWidth-w);
+      scroll.scrollLeft=zoom<=1.002?0:ancla===null?Math.min(disponible,scroll.scrollLeft):Math.max(0,Math.min(disponible,ancla*w*zoom-(centro??w/2)));
+      for(const bar of barras.children)bar.style.setProperty('--atlas-vuelta-etiqueta',bar.getBoundingClientRect().width>=15?'visible':'hidden');
+    }
+    function centro(e){return e.clientX-scroll.getBoundingClientRect().left;}
+    scroll.addEventListener('touchstart',e=>{
+      if(e.touches.length!==2||!scroll.clientWidth)return;if(e.cancelable)e.preventDefault();
+      const [a,b]=e.touches,c=(a.clientX+b.clientX)/2-scroll.getBoundingClientRect().left;
+      gesto={dist:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),zoom,ancla:(scroll.scrollLeft+c)/(scroll.clientWidth*zoom)};
+    },{passive:false});
+    scroll.addEventListener('touchmove',e=>{
+      if(e.touches.length!==2||!gesto)return;if(e.cancelable)e.preventDefault();
+      const [a,b]=e.touches,c=(a.clientX+b.clientX)/2-scroll.getBoundingClientRect().left;
+      ajustar(gesto.zoom*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/gesto.dist,gesto.ancla,c);
+    },{passive:false});
+    for(const tipo of ['touchend','touchcancel'])scroll.addEventListener(tipo,()=>{gesto=null;});
+    scroll.addEventListener('wheel',e=>{
+      if(!(e.ctrlKey||e.metaKey)||!scroll.clientWidth)return;e.preventDefault();
+      const c=centro(e);ajustar(zoom*(e.deltaY<0?1.12:1/1.12),(scroll.scrollLeft+c)/(scroll.clientWidth*zoom),c);
+    },{passive:false});
+    scroll.addEventListener('dblclick',e=>{
+      if(!scroll.clientWidth)return;e.preventDefault();const c=centro(e);ajustar(zoom>1.002?1:2,(scroll.scrollLeft+c)/(scroll.clientWidth*zoom),c);
+    });
+    ajustarGrafico=()=>ajustar(zoom);
+  }
+  function ajustar(){
+    if(pagina.hidden||!titulo.clientWidth)return;
+    for(let px=31;px>=9;px-=.5){
+      titulo.style.setProperty('--atlas-interior-titulo',px+'px');
+      if(titulo.scrollWidth<=titulo.clientWidth+1)break;
+    }
+    window.ATLASajustarFilaMetricas(metricas);
+    ajustarGrafico?.();
+  }
+  // El origen visible lo proporciona el controlador de Entrenamientos. No obtiene ni inventa propuestas.
+  function abrir(datos,origen){
+    if(anterior||!pagina.hidden||!origen||origen===pagina||origen.hidden||!origen.isConnected)return false;
+    let s;
+    try{s=ATLASPLANFICHASMODELO.normalizar(datos);}catch{return false;}
+    titulo.textContent=(s.tipo==='carrera'?'🏃🏻‍♂️ ':'🏋🏻‍♂️ ')+s.titulo;titulo.title=s.titulo;
+    resumen(s);mostrarEstructura(s);dibujar(s);el('objetivo').textContent=s.objetivo??'No disponible';
+    anterior={origen,scroll:window.scrollY,focus:document.activeElement};origen.hidden=true;pagina.hidden=false;
+    window.scrollTo(0,0);el('volver').focus({preventScroll:true});requestAnimationFrame(ajustar);return true;
+  }
+  function cerrar(restaurar=true){
+    if(!anterior)return false;const a=anterior;anterior=null;pagina.hidden=true;ajustarGrafico=null;
+    el('grafico').replaceChildren();el('ejercicios').replaceChildren();metricas.replaceChildren();el('estructura').textContent='';el('objetivo').textContent='';titulo.textContent='';
+    if(restaurar){
+      a.origen.hidden=false;
+      requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));window.scrollTo({top:a.scroll,left:0,behavior:'instant'});if(a.focus?.isConnected)a.focus.focus({preventScroll:true});});
+    }
+    return true;
+  }
+  for(const id of ['volver','atras'])el(id).addEventListener('click',()=>cerrar());
+  window.addEventListener('resize',ajustar);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&anterior){e.preventDefault();e.stopImmediatePropagation();cerrar();}},true);
+  return Object.freeze({abrir,cerrar,estaAbierta:()=>!!anterior});
+})();
+</script>
 <script id="atlas-plan-detalle">
 /* 5.9.4 — Apartado del plan y disponibilidad. Solo datos locales; no prescribe ni publica. */
 const ATLASPLANDETALLE=(()=>{
@@ -6213,7 +6597,7 @@ const ATLASPLANDETALLE=(()=>{
   const firmaDraft=()=>JSON.stringify([draft,[...confirmaciones.keys()].sort(),reset]);
   const sucio=()=>!!cfg&&firmaDraft()!==firma;
   function puedeSalir(){return !busy&&(!sucio()||window.confirm('Hay cambios de disponibilidad sin guardar. ¿Quieres descartarlos?'));}
-  function cerrar(){++serial;cfg=null;notificar=null;draft=[];confirmaciones.clear();firma='';reset=false;busy=false;}
+  function cerrar(){ATLASPLANFICHAS.cerrar(false);++serial;cfg=null;notificar=null;draft=[];confirmaciones.clear();firma='';reset=false;busy=false;}
   function filas(id,items){
     const box=el(id),frag=document.createDocumentFragment();
     for(const [label,value,note] of items){
@@ -6366,7 +6750,13 @@ const ATLASPLANDETALLE=(()=>{
     for(const id of ['info','estado','ritmos','disp','ent','pub'])el('det-'+id).open=false;
     datosFijos();cargarSemana();representarEnt();void cargarEstado();
   }
-  return Object.freeze({abrir,cerrar,puedeSalir,sucio});
+  // Punto de presentación reservado: solamente cuando exista una propuesta válida.
+  // No se conecta a los huecos del calendario ni se crean propuestas en 5.9.
+  function abrirFicha(datos){
+    const origen=document.getElementById('atlas-plan-gestion');
+    return !!cfg&&!busy&&!origen.hidden&&ATLASPLANFICHAS.abrir(datos,origen);
+  }
+  return Object.freeze({abrir,cerrar,puedeSalir,sucio,abrirFicha});
 })();
 
 </script>
@@ -6595,7 +6985,7 @@ const ATLASPLANDETALLE=(()=>{
     }finally{ocupado=false;f.inert=false;el('atlas-plan-guardar').disabled=false;el('atlas-plan-cancelar').disabled=false;if(fallo)enfocarError();}
   });
   window.addEventListener('beforeunload',e=>{if(sucio()||interior==='gestion'&&ATLASPLANDETALLE.sucio()){e.preventDefault();e.returnValue='';}});
-  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&interior==='form'){e.preventDefault();cancelar();}else if(e.key==='Escape'&&interior==='gestion'&&!ocupado){e.preventDefault();volver();}});
+  window.addEventListener('keydown',e=>{if(ATLASPLANFICHAS.estaAbierta())return;if(e.key==='Escape'&&interior==='form'){e.preventDefault();cancelar();}else if(e.key==='Escape'&&interior==='gestion'&&!ocupado){e.preventDefault();volver();}});
   window.addEventListener('atlas:pestana:abierta',e=>{if(e.detail.nombre==='plan'&&!interior)void recargar();});
 })();
 </script>
