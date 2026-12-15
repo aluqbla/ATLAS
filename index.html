@@ -853,7 +853,7 @@
   <h2 id="atlas-ind-titulo" class="atlas-plan-interior__titulo">Entrenamientos independientes</h2>
   <p id="atlas-ind-estado" class="atlas-plan-form__nota" role="status" aria-live="polite"></p>
   <div id="atlas-ind-lista-panel">
-    <button id="atlas-ind-i7-abrir" type="button" class="atlas-plan-local__ficha">Consultar análisis y asociaciones</button>
+    <button id="atlas-ind-i7-abrir" type="button" class="atlas-plan-local__ficha">Análisis de actividades</button>
     <div id="atlas-ind-i7-host" hidden></div>
     <p class="atlas-plan-form__nota">Sesiones guardadas localmente, estén o no programadas. No publicadas en Garmin.</p>
     <button id="atlas-ind-nuevo" type="button" class="atlas-plan-boton">Crear entrenamiento</button>
@@ -925,15 +925,13 @@
   <details class="atlas-acordeon" id="atlas-plan-det-estado">
     <summary><span class="atlas-hoy-seccion__titulo">📊 Estado actual</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-plan-det__contenido"><dl id="atlas-plan-det-estado-datos" class="atlas-plan-det__lista" aria-live="polite"></dl><dl id="atlas-plan-det-evaluacion-datos" class="atlas-plan-det__lista"></dl><p id="atlas-plan-det-evaluacion-nota" class="atlas-plan-form__nota" role="status" aria-live="polite">Evaluación local al abrir el acordeón.</p>
-    <div id="atlas-plan-i7" class="atlas-plan-det__contenido" aria-label="Análisis y ajustes locales">
-      <strong>🧭 Análisis y ajustes</strong>
-      <p class="atlas-plan-form__nota">Consulta la evidencia local. Ninguna recomendación cambia el plan sin tu decisión.</p>
-      <button type="button" class="atlas-plan-local__ficha" id="atlas-plan-i7-consultar">Consultar análisis y asociaciones</button>
-      <button type="button" class="atlas-plan-local__ficha" id="atlas-plan-i7-adaptar">Calcular adaptación</button>
-      <button type="button" class="atlas-plan-local__ficha" id="atlas-plan-i7-historial">Consultar historial de decisiones</button>
+    <details id="atlas-plan-i7-acordeon"><summary>🧭 Análisis y ajustes</summary><div id="atlas-plan-i7" class="atlas-plan-det__contenido" aria-label="Análisis y ajustes locales">
+      <button type="button" class="atlas-plan-local__ficha" id="atlas-plan-i7-consultar">Análisis de actividades</button>
+      <button type="button" class="atlas-plan-local__ficha" id="atlas-plan-i7-adaptar">Revisar el plan</button>
+      <button type="button" class="atlas-plan-local__ficha" id="atlas-plan-i7-historial">Historial de ajustes</button>
       <p id="atlas-plan-i7-nota" role="status" aria-live="polite" class="atlas-plan-form__nota">Consulta local a petición.</p>
       <div id="atlas-plan-i7-resultados"></div>
-    </div></div>
+    </div></details></div>
   </details>
   <details class="atlas-acordeon" id="atlas-plan-det-ritmos">
     <summary><span class="atlas-hoy-seccion__titulo">⏱️ Ritmos</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
@@ -950,8 +948,7 @@
     <p id="atlas-plan-disp-modo" class="atlas-plan-form__nota atlas-plan-det__centrado"></p>
     <div class="atlas-plan-form atlas-plan-det__editor">
       <div id="atlas-plan-disp-dias" class="atlas-plan-form__dias" aria-label="Días disponibles de lunes a domingo"></div>
-      <div id="atlas-plan-disp-limites" class="atlas-plan-form__fila"></div>
-      <p class="atlas-plan-form__nota">Tiempo disponible en minutos (opcional). Los días transcurridos y fuera del plan no se pueden modificar.</p>
+      <details><summary>Tiempo disponible (opcional)</summary><div id="atlas-plan-disp-limites" class="atlas-plan-form__fila"></div><p class="atlas-plan-form__nota">Minutos por día. Los días transcurridos y fuera del plan no se pueden modificar.</p></details>
       <div id="atlas-plan-disp-conflictos"></div>
       <button id="atlas-plan-disp-reset" class="atlas-plan-det__enlace" type="button" hidden>Restablecer disponibilidad habitual</button>
       <p id="atlas-plan-disp-error" class="atlas-plan-error" role="alert"></p>
@@ -980,12 +977,12 @@
       <p id="atlas-plan-ent-nota" class="atlas-plan-form__nota" role="status">Pendiente de generar.</p>
       <div id="atlas-plan-ent-diagnostico"></div>
       <div class="atlas-plan-form__acciones">
-        <button id="atlas-plan-ent-consultar" class="atlas-plan-boton atlas-plan-det__secundario" type="button" hidden>Consultar estado</button>
+        <button id="atlas-plan-ent-consultar" class="atlas-plan-boton atlas-plan-det__secundario" type="button" hidden>Reintentar</button>
         <button id="atlas-plan-ent-generar" class="atlas-plan-boton" type="button" hidden>Generar plan</button>
         <button id="atlas-plan-ent-continuar" class="atlas-plan-boton" type="button" hidden>Continuar generación</button>
-        <button id="atlas-plan-ent-aceptar" class="atlas-plan-boton" type="button" hidden>Aceptar plan</button>
+        <button id="atlas-plan-ent-aceptar" class="atlas-plan-boton" type="button" hidden>Guardar plan</button>
         <button id="atlas-plan-ent-descartar" class="atlas-plan-boton atlas-plan-det__secundario" type="button" hidden>Descartar propuesta</button>
-        <button id="atlas-plan-ent-cancelar" class="atlas-plan-boton atlas-plan-det__secundario" type="button" hidden>Cancelar consulta</button>
+        <button id="atlas-plan-ent-cancelar" class="atlas-plan-boton atlas-plan-det__secundario" type="button" hidden>Cancelar</button>
       </div>
     </div>
     <div id="atlas-plan-ent-dias" class="atlas-plan__dias" aria-label="Calendario de entrenamientos"></div></div>
@@ -1026,6 +1023,7 @@
     <button class="atlas-plan-boton" type="button" disabled aria-describedby="atlas-plan-ficha-aviso">Mover</button>
     <button class="atlas-plan-boton atlas-plan-boton--rojo" type="button" disabled aria-describedby="atlas-plan-ficha-aviso">Eliminar</button>
   </div>
+  <button id="atlas-plan-ficha-analisis" class="atlas-plan-local__ficha" type="button" hidden>Consultar ejecución y asociación</button>
   <button id="atlas-plan-ficha-atras" class="atlas-atras-inferior" type="button">Atrás</button>
 </section>
 <section id="atlas-plan-formulario" class="atlas-plan-interior atlas-pagina-sin-cabecera" hidden aria-labelledby="atlas-plan-form-titulo">
@@ -1069,10 +1067,9 @@
       <legend>Disponibilidad</legend>
       <div id="atlas-plan-dias-disponibles" class="atlas-plan-form__dias" aria-label="Días disponibles de lunes a domingo"></div>
       <small class="atlas-plan-error" id="atlas-plan-error-disponibilidad" data-error="disponibilidad"></small>
-      <div id="atlas-plan-limites" class="atlas-plan-form__limites" hidden>
-        <p class="atlas-plan-form__nota">Tiempo disponible (minutos, opcional)</p>
+      <details id="atlas-plan-limites" class="atlas-plan-form__limites" hidden><summary>Tiempo disponible (opcional)</summary>
         <div id="atlas-plan-limites-dias" class="atlas-plan-form__fila"></div>
-      </div>
+      </details>
       <div class="atlas-plan-form__campo">
         <label for="atlas-plan-tirada">Día preferido de tirada larga</label>
         <select id="atlas-plan-tirada"></select>
@@ -1214,7 +1211,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.126</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.135</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.67</strong></div>
     </div>
   </details>
@@ -6851,17 +6848,18 @@ const ATLASPLANFICHAS=(()=>{
     ajustarGrafico?.();
   }
   // El origen visible lo proporciona el controlador de Entrenamientos. No obtiene ni inventa propuestas.
-  function abrir(datos,origen){
+  function abrir(datos,origen,analisis=null){
     if(anterior||!pagina.hidden||!origen||origen===pagina||origen.hidden||!origen.isConnected)return false;
     let s;
     try{s=ATLASPLANFICHASMODELO.normalizar(datos);}catch{return false;}
     titulo.textContent=(s.tipo==='carrera'?'🏃🏻‍♂️ ':'🏋🏻‍♂️ ')+s.titulo;titulo.title=s.titulo;
     resumen(s);mostrarEstructura(s);dibujar(s);el('objetivo').textContent=s.objetivo??'No disponible';
+    el('analisis').hidden=!analisis;el('analisis').onclick=analisis?()=>{cerrar();void analisis();}:null;
     anterior={origen,scroll:window.scrollY,focus:document.activeElement};origen.hidden=true;pagina.hidden=false;
     window.scrollTo(0,0);el('volver').focus({preventScroll:true});requestAnimationFrame(ajustar);return true;
   }
   function cerrar(restaurar=true){
-    if(!anterior)return false;const a=anterior;anterior=null;pagina.hidden=true;ajustarGrafico=null;
+    if(!anterior)return false;const a=anterior;anterior=null;pagina.hidden=true;ajustarGrafico=null;el('analisis').onclick=null;el('analisis').hidden=true;
     el('grafico').replaceChildren();el('ejercicios').replaceChildren();metricas.replaceChildren();el('estructura').textContent='';el('objetivo').textContent='';titulo.textContent='';
     if(restaurar){
       a.origen.hidden=false;
@@ -6921,7 +6919,7 @@ const ATLASPLANDETALLE=(()=>{
     const nota=x=>pendiente?'Lectura pendiente':x?.estado||(!x?'Sin datos':'');
     filas('det-estado-datos',[
       ['📏 Volumen · 7 días',metric(v?.volumen),nota(v?.volumen)],
-      ['🏃🏻‍♂️ Máxima registrada · 28 días',metric(v?.maxima),nota(v?.maxima)],
+      ['🏃🏻‍♂️ Tirada más larga · 28 días',metric(v?.maxima),nota(v?.maxima)],
       ['⏱️ Ritmo umbral',u?.ritmo?ritmo(u.ritmo.segundos_km):'—',u?.ritmo?fecha(u.ritmo.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['❤️ FC umbral',u?.fc?num(u.fc.ppm,0)+' ppm':'—',u?.fc?fecha(u.fc.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['🎯 Objetivo',objetivo(cfg)]
@@ -6936,7 +6934,7 @@ const ATLASPLANDETALLE=(()=>{
   function limpiarMotor(texto){
     if(!cfg)return;
     filas('det-evaluacion-datos',[]);
-    filas('det-ritmos-datos',[...['🪫 Recuperación','🟢 Fácil','🔵 Aeróbico','🟠 Umbral','🔴 VO₂ máx.','🔁 Repeticiones','⛰️ Cuestas','🎯 Específico actual'].map(x=>[x,'—']),['🎯 Ritmo objetivo',ritmoObjetivo(cfg)]]);
+    filas('det-ritmos-datos',[['🎯 Ritmo objetivo',ritmoObjetivo(cfg)]]);
     for(const id of ['det-evaluacion-nota','det-ritmos-nota'])el(id).textContent=texto;
   }
   function invalidarMotor(){
@@ -6965,8 +6963,8 @@ const ATLASPLANDETALLE=(()=>{
         const vista=ATLASVISTAEVALUACIONPLAN.presentar(r,cfg);
         if(!vista){limpiarMotor('La configuración activa ha cambiado o no está acreditada. Vuelve a abrir el plan.');return;}
         filas('det-evaluacion-datos',vista.estado);
-        filas('det-ritmos-datos',[...vista.ritmos,['🎯 Ritmo objetivo',ritmoObjetivo(cfg),'Objetivo configurado; no referencia de capacidad.']]);
-        for(const n of ['det-evaluacion-nota','det-ritmos-nota'])el(n).textContent=vista.nota;
+        filas('det-ritmos-datos',[...vista.ritmos,['🎯 Ritmo objetivo',ritmoObjetivo(cfg)]]);
+        el('det-evaluacion-nota').textContent=vista.nota;el('det-ritmos-nota').textContent='Ritmos orientativos según capacidad y objetivo.';
         resultadoMotor=r;
       }catch{if(token===serieMotor&&cfg)limpiarMotor('No se pudo completar la evaluación local. Vuelve a abrir el acordeón.');}
       finally{if(token===serieMotor)lecturaMotor=null;}
@@ -7045,7 +7043,7 @@ const ATLASPLANDETALLE=(()=>{
     if(typeof ATLASVISTAPLANLOCAL!=='undefined'&&ATLASVISTAPLANLOCAL.representar(cfg,semEnt))return;
     el('ent-numero').textContent=String(M.numeroSemana(cfg,semEnt));
     el('ent-larga').textContent=M.lunes(cfg.carrera)===semEnt?'Carrera':'Tirada larga';
-    filas('ent-datos',[['Fase','—'],['Tipo de semana','—'],['Duración','—']]);
+    filas('ent-datos',[]);
     const frag=document.createDocumentFragment(),actual=M.hoy();
     for(const d of M.semana(cfg,semEnt,actual)){
       const row=node('section','atlas-plan__dia');row.dataset.dia=d.fecha;
@@ -7094,9 +7092,9 @@ const ATLASPLANDETALLE=(()=>{
   }
   // Punto de presentación reservado: solamente cuando exista una propuesta válida.
   // No se conecta a los huecos del calendario ni se crean propuestas en 5.9.
-  function abrirFicha(datos){
+  function abrirFicha(datos,analisis=null){
     const origen=document.getElementById('atlas-plan-gestion');
-    return !!cfg&&!busy&&!origen.hidden&&ATLASPLANFICHAS.abrir(datos,origen);
+    return !!cfg&&!busy&&!origen.hidden&&ATLASPLANFICHAS.abrir(datos,origen,analisis);
   }
   return Object.freeze({abrir,cerrar,puedeSalir,sucio,abrirFicha});
 })();
@@ -8649,8 +8647,6 @@ const ATLASTRAININGENGINE=(()=>{
 })();
 // Presentación de resultados, no otro algoritmo deportivo.
 const ATLASVISTAEVALUACIONPLAN=(()=>{
-  const estados={calculado:'Calculado',parcial:'Parcial',indeterminado:'Indeterminado',no_aplicable:'No aplicable',observado:'Observado',estimado:'Estimado',intervalo_estimado:'Intervalo estimado',referencia_externa:'Referencia externa',referencia_demostrada:'Referencia demostrada',referencia_estimada_condicional:'Estimación condicional',referencia_orientativa:'Orientativo',referencia_actual:'Referencia actual',contradictorio:'Contradictorio',no_comparable:'No comparable',discrepancia:'Discrepancia',contextual:'Contextual',fecha_incierta:'Fecha incierta',no_necesaria_referencia_directa:'Referencia directa prioritaria',bien_sustentada:'Bien sustentada',limitada:'Limitada',insuficiente_indeterminada:'Insuficiente / indeterminada',realista:'Realista',ambicioso:'Ambicioso',poco_viable:'Poco viable',inviable:'Inviable',evaluado:'Evaluado',sin_objetivo:'Sin objetivo'};
-  const etiqueta=x=>estados[x]??(x?String(x).replaceAll('_',' '):'Indeterminado');
   const pos=x=>Number.isFinite(x)&&x>0;
   const tiempo=x=>{if(!pos(x))return '—';const s=Math.round(x);return (s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
   const ritmo=x=>{if(!pos(x))return '—';const s=Math.round(x);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
@@ -8662,34 +8658,27 @@ const ATLASVISTAEVALUACIONPLAN=(()=>{
     return pos(x.min)&&pos(x.max)?fmt(x.min)+'–'+fmt(x.max)+unidad:'—';
   };
   const dist=m=>({5000:'5 km',10000:'10 km',21097.5:'Media maratón',42195:'Maratón'})[m]??'Distancia';
-  const detalle=x=>[etiqueta(x?.estado),x?.confianza?etiqueta(x.confianza):null,x?.fecha??null,x?.motivo??null].filter(Boolean).join(' · ');
   function presentar(r,c){
     if(r?.estado!=='evaluada'||r.configuracion.estado!=='disponible'||r.configuracion.id!==c?.id||r.configuracion.revision!==c?.revision)return null;
     const {capacidad,ritmos,viabilidad}=r.resultados,est=[],rit=[];
-    const nombres={capacidadAerobica:'Capacidad aeróbica',baseAerobica:'Base aeróbica',resistencia:'Resistencia',intensidad:'Intensidad',fuerza:'Fuerza',toleranciaCarga:'Tolerancia de carga',recuperacion:'Recuperación'};
-    for(const [k,n] of Object.entries(nombres)){
-      const x=r.dimensiones[k];est.push([n,etiqueta(x.estado),etiqueta(x.confianza)]);
+    const q=viabilidad.principal,x=capacidad.referencias.find(z=>z.metros===c.distancia_m);
+    if(x){const d=x.rendimientoDemostrado,e=x.estimacionATLAS,g=x.pronosticoGarmin;
+      if(e.estado==='estimado'||e.estado==='intervalo_estimado')est.push(['🏃🏻‍♂️ Capacidad actual',e.estado==='estimado'?tiempo(e.segundos):rango(e.intervalo?.segundos,tiempo),'Estimación ATLAS · '+dist(x.metros)]);
+      else if(d.estado==='observado')est.push(['🏃🏻‍♂️ Capacidad actual',tiempo(d.segundos),'Marca registrada · '+dist(x.metros)]);
+      else if(g.estado==='referencia_externa')est.push(['🏃🏻‍♂️ Capacidad actual',tiempo(g.segundos),'Pronóstico Garmin · '+dist(x.metros)]);
+      else {const ref=capacidad.referencias.filter(z=>z.rendimientoDemostrado?.estado==='observado'&&pos(z.rendimientoDemostrado.segundos)).sort((a,b)=>Math.abs(a.metros-c.distancia_m)-Math.abs(b.metros-c.distancia_m))[0];
+        est.push(['🏃🏻‍♂️ Capacidad actual','—','Sin estimación para esta distancia']);if(ref)est.push(['🏅 Referencia registrada',tiempo(ref.rendimientoDemostrado.segundos),dist(ref.metros)]);
+      }
     }
-    for(const x of capacidad.referencias){
-      const d=x.rendimientoDemostrado,e=x.estimacionATLAS,g=x.pronosticoGarmin,n=dist(x.metros);
-      est.push([n+' · demostrado',d.estado==='observado'?tiempo(d.segundos):'—',detalle(d)]);
-      est.push([n+' · estimación ATLAS',e.estado==='estimado'?tiempo(e.segundos):e.estado==='intervalo_estimado'?rango(e.intervalo?.segundos,tiempo):'—',detalle(e)]);
-      est.push([n+' · pronóstico Garmin',g.estado==='referencia_externa'?tiempo(g.segundos):'—',detalle(g)]);
-    }
-    for(const q of [viabilidad.principal,...viabilidad.secundarias].filter(Boolean)){
-      const principal=q===viabilidad.principal,n=principal?'🚦 Viabilidad principal':'Viabilidad · '+(q.nombre??q.id);
-      est.push([n,q.categoria?etiqueta(q.categoria):etiqueta(q.estadoTecnico),[q.confianza?etiqueta(q.confianza):null,q.motivo??null].filter(Boolean).join(' · ')]);
-      for(const a of q.alternativas??[])est.push(['Alternativa consultiva',tiempo(a.objetivo?.segundos),a.motivo+' Requiere aceptación; no modifica el objetivo.']);
-    }
-    const labels={recuperacion:'🪫 Recuperación',rodaje_facil:'🟢 Fácil',aerobico_sostenido:'🔵 Aeróbico',umbral:'🟠 Umbral',vo2_max:'🔴 VO₂ máx.',repeticiones_rapidas:'🔁 Repeticiones',cuestas:'⛰️ Cuestas',especifico:'🎯 Específico actual'};
+    const valoraciones={realista:'Realista',ambicioso:'Ambicioso',poco_viable:'Poco viable',inviable:'No viable',indeterminado:'Sin valoración suficiente'};
+    if(q&&c.objetivo.tipo==='marca')est.push(['🎯 Viabilidad',valoraciones[q.categoria]??'Sin valoración suficiente']);
+    const labels={recuperacion:'🪫 Recuperación',rodaje_facil:'🟢 Fácil',aerobico_sostenido:'🔵 Aeróbico',umbral:'🟠 Umbral',vo2_max:'🔴 VO₂ máx.',repeticiones_rapidas:'🔁 Series',cuestas:'⛰️ Cuestas',especifico:'🎯 Específico actual',tempo:'🟡 Tempo'};
     for(const x of ritmos.estimulos){
-      const fc=x.referenciaIntensidad?.fcZona?.intervalo;
-      rit.push([labels[x.tipo]??x.tipo,rango(x.ritmo,ritmo,' min/km'),[etiqueta(x.estado),etiqueta(x.confianza),x.fecha??null,
-        fc?'FC configurada: '+rango(fc,v=>String(v),' ppm'):null,x.referenciaIntensidad?.esfuerzo??null,
-        ...(!x.ritmo?(x.limites??[]).slice(0,1):[])].filter(Boolean).join(' · ')]);
+      const fc=x.referenciaIntensidad?.fcZona?.intervalo,valor=rango(x.ritmo,ritmo,' min/km');
+      if(valor!=='—'||fc||x.referenciaIntensidad?.esfuerzo)rit.push([labels[x.tipo]??x.tipo,valor!=='—'?valor:fc?rango(fc,v=>String(v),' ppm'):x.referenciaIntensidad.esfuerzo]);
     }
-    for(const x of ritmos.referenciasEspecificas)rit.push(['Específico · '+dist(x.metros),rango(x.ritmo,ritmo,' min/km'),detalle(x)]);
-    return {estado:est,ritmos:rit,nota:'Evaluación local al '+new Date(r.contexto.corte).toLocaleString('es-ES')+'. Referencias consultivas; no son prescripción ni garantía.'};
+    for(const x of ritmos.referenciasEspecificas){const valor=rango(x.ritmo,ritmo,' min/km');if(valor!=='—')rit.push([dist(x.metros),valor]);}
+    return {estado:est,ritmos:rit,nota:q?.categoria==='ambicioso'?'Objetivo ambicioso: la preparación será progresiva.':q?.categoria==='poco_viable'||q?.categoria==='inviable'?'El objetivo supera las referencias actuales. Valora ajustar la marca.':q?.categoria==='indeterminado'?'No hay referencias suficientes para valorar la marca.':''};
   }
   return Object.freeze({presentar});
 })();
@@ -8815,7 +8804,7 @@ const ATLASPERIODIZACION=(()=>{
   const copia=x=>JSON.parse(JSON.stringify(x));
   const MODOS=['running','track_running'];
   // Orientaciones ratificadas del Training Engine v1.0 / P03: días civiles ANTERIORES a la competición.
-  const TAPER={5000:[7,7],10000:[7,14],21097.5:[7,14],42195:[14,21]};
+  const TAPER={5000:[5,7],10000:[7,10],21097.5:[10,14],42195:[14,21]};
   const dias=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
   const pos=x=>Number.isFinite(x)&&x>0;
   const orden=(a,b)=>a.fecha.localeCompare(b.fecha)||a.id-b.id;
@@ -8968,6 +8957,8 @@ const ATLASPERIODIZACION=(()=>{
     if(esp.length){const modo=elegir(esp);return modo?respuesta('especifica',modo.modalidad,'R20_especifica','C, R y soporte específico X acreditados; E cuando hay marca. Entrada directa provisional.'):
       respuesta(null,null,'R20_modalidad_especifica_pendiente','Varias modalidades satisfacen la entrada específica sin referencia que resuelva la concordancia; no fusionarlas.',esp.map(x=>x.modalidad));}
     if(cr.length){const modo=elegir(cr);return respuesta('desarrollo',modo?.modalidad,'R20_desarrollo','Continuidad y resistencia relativa acreditadas, sin todos los testigos de entrada específica; no imponer Base.',cr.map(x=>x.modalidad));}
+    const recientes=t.porModalidad.filter(x=>x.C.fuentes.some(b=>b.bloque===1));
+    if(recientes.length===1&&!t.referenciasContradictorias.length)return respuesta('base',recientes[0].modalidad,'R20_base_referencia_positiva','Exposición reciente disponible; preparación prudente sin inferir continuidad completa.');
     if(t.coberturaSuficienteParaBase&&t.observacionesRecientes>0)return respuesta('base',null,'R20_base_construccion','Listado acreditado y carrera comparable, pero no se acreditan C/R; orientación conservadora, no clasificación de base baja.');
     return respuesta(null,null,'R20_evidencia_insuficiente','Falta evidencia para distinguir estrategias o existen contradicciones; no inventar Base.');
   }
@@ -8989,7 +8980,7 @@ const ATLASPERIODIZACION=(()=>{
     const inicio=p.calendario.desde, d=p.calendario.hasta,cr=t.porModalidad.filter(x=>x.C.acreditado&&x.R.acreditado),
       aptos=f.modalidad?cr.filter(x=>x.modalidad===f.modalidad):cr,
       consensoE=aptos.length&&aptos.every(x=>x.E.acreditado===aptos[0].E.acreditado);
-    const preferencia=f.fase&&f.fase!=='base'&&aptos.length&&consensoE?(aptos[0].E.acreditado?'larga':'corta'):null;
+    const preferencia=f.fase?(aptos.length&&consensoE&&aptos[0].E.acreditado?'larga':'corta'):null;
     const maxInicio=p.taper.candidatos.reduce((a,x)=>maximo(a,x.inicioDentroHorizonte),inicio);
     const primera=primeraSemanaUtil(g,inicio,anterior(maxInicio));
     const candidatos=p.taper.candidatos.map(x=>{
@@ -9189,6 +9180,7 @@ const ATLASCARGAPROGRESION=(()=>{
     }
     const bloques=Array.from({length:8},(_,i)=>{const b=M.sumar(hasta,-7*i);return bloque(M.sumar(b,-6),b,false,i+1);});
     const semanaActual=bloque(M.lunes(d),d,true);
+    const semanasCiviles=restricciones?.calendario?Array.from({length:8},(_,i)=>{const fin=M.sumar(M.lunes(d),-1-7*i);return bloque(M.sumar(fin,-6),fin,false,i+1);}):[];
     // Muestras del mismo día: no combinar la medición puntual con rangos de otra fecha ni sustituir faltantes.
     const mapa=new Map();
     for(const x of s.observaciones){
@@ -9201,7 +9193,7 @@ const ATLASCARGAPROGRESION=(()=>{
     for(const b of [...bloques,semanaActual])b.respuestaDiaria=respuesta.filter(x=>dentro(x.fecha,b.desde,b.hasta));
     const dms=evaluacion.resultados.corredor.dimensiones;
     return {ventanas:{desde,hasta,criterio:'Ocho bloques consecutivos de siete días civiles completos, desde ayer; semana civil actual parcial y superpuesta, no sumar a los bloques.'},
-      bloques,semanaActual,contextoRespuesta:{predisposicion:copia(s.predisposicion??null),
+      bloques,semanaActual,semanasCiviles,contextoRespuesta:{predisposicion:copia(s.predisposicion??null),
         recuperacion:copia(dms.recuperacion??null),toleranciaCarga:copia(dms.toleranciaCarga??null)},
       restricciones,
       limites:['No se infiere asimilación, fatiga, descanso, aptitud ni minutos de calidad.','Duración y tiempo transcurrido son magnitudes distintas. Carga Garmin no es distancia ni puntuación ATLAS.',
@@ -9261,14 +9253,45 @@ const ATLASCARGAPROGRESION=(()=>{
   const carreraCompetitiva=x=>x.competicionAcreditada===true||x.eventType==='race';
   const iguales=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const mediana=xs=>{const a=xs.slice().sort((x,y)=>x-y),i=Math.floor(a.length/2);return a.length%2?a[i]:(a[i-1]+a[i])/2;};
-  function referenciaInicial(q){return referenciaInicialComun(q.evidencias,q.periodizacion.codigo==='R20_reintroduccion_acreditada');}
-  function referenciaInicialComun(evidencias,interrupcion){
+  function referenciaInicial(q){
+    const r=referenciaInicialComun(q.evidencias,q.periodizacion.codigo==='R20_reintroduccion_acreditada',true);
+    if(!r.techo)return r;
+    const ds=q.generacion.entrada.configuracion.disponibilidad.filter(x=>x.disponible),v=r.techo;
+    // Disponibilidad habitual menor: redistribuir a partir de una dosis de entrada menor,
+    // no mantener indefinidamente una cota por el subconjunto de días históricos.
+    if(ds.length>0&&ds.length<v.dias){
+      const f=ds.length/v.dias,sub=cotaSubconjunto(q,r.representativo,ds.length);
+      const m=Math.floor(Math.min(v.metros*f,sub?.metros??Infinity)/1000)*1000;
+      const t=Math.floor(Math.min(v.duracion_s*f,sub?.duracion_s??Infinity));
+      if(m>0&&t>0)return {...r,techo:{metros:m,duracion_s:t,dias:ds.length,sesiones:ds.length},ajusteDisponibilidad:{diasPrevios:v.dias,diasDisponibles:ds.length,referencia:copia(v)}};
+    }
+    return r;
+  }
+  function referenciaInicialComun(evidencias,interrupcion,plan=false){
     const bs=evidencias.bloques.slice(0,4),completos=bs.filter(b=>vector(b));
     const base={estado:'pendiente',codigo:null,interrupcion,bloques:completos.map(referencia),medianaMetros:null,representativo:null,ultimo:null,techo:null};
-    if(completos.length<3||!vector(bs[0]))return {...base,codigo:'R25_historial_insuficiente'};
+    if(!completos.length||!vector(bs[0])||!plan&&completos.length<3){
+      const b=bs[0],rs=b.carrera.referencias;
+      if(!plan||interrupcion||b.contradiccionesSinAsignar||b.invalidosSinAsignar||b.actividadesInciertas.length||!rs.length||
+        !rs.every(x=>pos(x.metros)&&pos(x.duracion_s)&&['running','track_running'].includes(x.deporte))||new Set(rs.map(x=>x.deporte)).size!==1)return {...base,codigo:'R25_historial_insuficiente'};
+      const xs=[...new Map(rs.map(x=>[x.id,x])).values()],v={metros:xs.reduce((a,x)=>a+x.metros,0),duracion_s:xs.reduce((a,x)=>a+x.duracion_s,0),sesiones:xs.length,dias:new Set(xs.map(x=>x.fecha)).size};
+      if(!positivo(v))return {...base,codigo:'R25_historial_insuficiente'};
+      const observado={...referencia(b),vector:v,estado:'subtotal_observado',fuentes:xs.map(x=>({id:x.id,clave:x.clave,fecha:x.fecha,deporte:x.deporte}))};
+      return {...base,estado:'acreditada',codigo:'R25_referencia_parcial_positiva',representativo:observado,ultimo:observado,techo:v};
+    }
     const med=mediana(completos.map(b=>vector(b).metros));
     const elegido=completos.filter(b=>vector(b).metros<=med).sort((a,b)=>vector(b).metros-vector(a).metros||a.indice-b.indice)[0];
-    const v=limite(vector(elegido),vector(bs[0])),datos={...base,medianaMetros:med,representativo:referencia(elegido),ultimo:referencia(bs[0])};
+    let v=limite(vector(elegido),vector(bs[0]));
+    if(plan&&completos.length>=3&&!interrupcion){
+      const civiles=(evidencias.semanasCiviles??[]).slice(0,4).map(vector);
+      const civil=civiles.length===4&&civiles.every(x=>x&&positivo(x));
+      const vm=civil?civiles:completos.map(vector);
+      const metros=Math.floor(Math.min(mediana(vm.map(x=>x.metros)),vm[0].metros,vector(bs[0]).metros)/1000)*1000;
+      if(metros>0){v={...v,metros,duracion_s:Math.ceil(metros*Math.max(...vm.filter(positivo).map(x=>x.duracion_s/x.metros)))};}
+      base.semanasInicio=civil?'civiles':'moviles';
+      base.volumenSemanas=(civil?evidencias.semanasCiviles:bs).map(x=>({desde:x.desde,hasta:x.hasta,metros:vector(x)?.metros??null}));
+    }
+    const datos={...base,medianaMetros:med,representativo:referencia(elegido),ultimo:referencia(bs[0])};
     // Un cero observado no equivale a una dosis de reentrada. No usar la carga anterior a una interrupción.
     if(interrupcion)return {...datos,codigo:'R30_reintroduccion_sin_referencia_de_inicio_acreditada'};
     if(!positivo(v))return {...datos,codigo:'R25_sin_referencia_positiva_conjunta'};
@@ -9291,8 +9314,9 @@ const ATLASCARGAPROGRESION=(()=>{
       vfc=dias.map(x=>rangoDiario(x,'vfc','ultimaNoche','referenciaInferior','referenciaSuperior')).filter(Boolean);
     const coincidencias=carga.filter(x=>x.posicion==='encima'&&vfc.some(y=>y.fecha===x.fecha&&y.posicion==='debajo')).map(x=>x.fecha);
     return {indice:b.indice,desde:b.desde,hasta:b.hasta,carga,vfc,coincidencias,
-      favorable:carga.length>=3&&vfc.length>=3&&[...carga,...vfc].every(x=>x.posicion==='dentro'),
-      advertencia:coincidencias.length>=2,limite:'Testigo operativo R26; no diagnóstico ni asimilación acreditada.'};
+      favorable:[carga,vfc].some(xs=>xs.length>=2&&xs.every(x=>x.posicion==='dentro'))&&[...carga,...vfc].every(x=>x.posicion==='dentro'),
+      advertencia:new Set([...carga.filter(x=>x.posicion==='encima'),...vfc.filter(x=>x.posicion==='debajo')].map(x=>x.fecha)).size>=2,
+      fechasAdvertencia:[...new Set([...carga.filter(x=>x.posicion==='encima'),...vfc.filter(x=>x.posicion==='debajo')].map(x=>x.fecha))].sort(),limite:'Tendencia observada; requiere contexto de exposición. No diagnóstico ni adaptación acreditada.'};
   }
   // Comparación de exposición explícita, no clasificación fisiológica. Cuando faltan datos
   // de un entrenamiento no se presupone que fue fácil. Un RPE registrado no es una zona de ritmo.
@@ -9372,10 +9396,10 @@ const ATLASCARGAPROGRESION=(()=>{
       pares=b.slice(0,-1).map((a,i)=>parComparable(a,b[i+1],porBloque));
     const advertencia=porBloque[0].advertencia;
     return {estado:advertencia?'advertencia_corroborada':pares[0].acreditado?'favorable_condicional':'no_acreditada',
-      favorable:pares[0].acreditado&&!advertencia,advertencia,fechasAdvertencia:porBloque[0].coincidencias,porBloque,pares,
+      favorable:pares[0].acreditado&&!advertencia,advertencia,fechasAdvertencia:porBloque[0].fechasAdvertencia,porBloque,pares,
       contexto:copia(q.evidencias.contextoRespuesta),limite:'No inferir fatiga, adaptación, aptitud o descanso; otras métricas son contexto.'};
   }
-  function pasos(q,ref,resp){
+  function pasos(q,ref,resp,plan=false){
     const b=q.evidencias.bloques,v=ref.techo,representativo=ref.representativo?b[ref.representativo.indice-1]:null;
     const congruente=x=>v&&representativo&&vector(x)&&vector(x).dias===v.dias&&vector(x).sesiones===v.sesiones&&
       iguales(modalidades(x),modalidades(representativo))&&iguales(modalidades(x),modalidades(b[0]))&&
@@ -9383,8 +9407,15 @@ const ATLASCARGAPROGRESION=(()=>{
         x.carrera.porDeporte[m].sesiones.valor===b[0].carrera.porDeporte[m].sesiones.valor);
     const candidatos=resp.pares.filter(x=>x.acreditado&&congruente(b[x.actual-1])&&congruente(b[x.anterior-1])&&x.delta&&x.delta.metros>=0&&x.delta.duracion_s>=0&&(x.delta.metros>0||x.delta.duracion_s>0))
       .sort((a,b)=>a.delta.metros-b.delta.metros||a.delta.duracion_s-b.delta.duracion_s||a.actual-b.actual);
-    const elegido=candidatos[0]??null;
-    const apto=!!(v&&resp.favorable&&representativo&&iguales(modalidades(representativo),modalidades(b[0])));
+    // Una variación realmente registrada con modalidades, frecuencia y RPE comparables
+    // puede orientar una dosis futura, aunque no estén completos los sensores.
+    const comparables=plan&&!resp.advertencia?resp.pares.filter(x=>{
+      const a=b[x.actual-1],z=b[x.anterior-1],va=vector(a),vz=vector(z);
+      if(!congruente(a)||!congruente(z)||!positivo(va)||!positivo(vz)||!x.delta||x.delta.metros<=0||x.delta.duracion_s<=0||!x.otrasCargasNoMayores||!x.exposicion.acreditada||resp.porBloque[x.actual-1].advertencia||resp.porBloque[x.anterior-1].advertencia)return false;
+      return va.duracion_s/va.metros>=vz.duracion_s/vz.metros;
+    }).sort((a,b)=>a.delta.metros-b.delta.metros||a.delta.duracion_s-b.delta.duracion_s||a.actual-b.actual):[];
+    const elegido=candidatos[0]??comparables[0]??null;
+    const apto=!!(v&&(resp.favorable||plan&&comparables.length>0)&&representativo&&iguales(modalidades(representativo),modalidades(b[0])));
     const vol=apto&&elegido?{...v,metros:v.metros+elegido.delta.metros,duracion_s:v.duracion_s+elegido.delta.duracion_s}:null;
     // Un día añadido, una ocasión adicional como máximo; no activar dobles. Sólo patrón reciente observado.
     const patron=apto&&v.dias<7?b.slice(0,4).find(x=>{
@@ -9400,18 +9431,18 @@ const ATLASCARGAPROGRESION=(()=>{
       sinComponer:true,eleccion:'Alternativas excluyentes: volumen preferente; frecuencia si cabe y no se elige volumen; intensidad se reserva para I4.'};
   }
   function referenciaTirada(q,ref,pro){
-    const p=q.periodizacion;return referenciaTiradaComun(q.evidencias.bloques,p.estrategia?.modalidad??p.testigos?.modalidadReferencia??null,ref,pro);
+    const p=q.periodizacion;return referenciaTiradaComun(q.evidencias.bloques,p.estrategia?.modalidad??p.testigos?.modalidadReferencia??null,ref,pro,true);
   }
-  function referenciaTiradaComun(bs,modalidad,ref,pro){
+  function referenciaTiradaComun(bs,modalidad,ref,pro,plan=false){
     const aptas=(b,m)=>b.carrera.referencias.filter(x=>x.deporte===m&&!carreraCompetitiva(x)&&pos(x.metros)&&pos(x.duracion_s));
     const porBloque=(bloques,m)=>bloques.map(b=>({indice:b.indice,actividad:aptas(b,m).slice().sort((x,y)=>-ordenarMedida(x,y))[0]??null})).filter(x=>x.actividad);
     const posibles=['running','track_running'].filter(m=>porBloque(bs,m).length>0);
     const modo=modalidad??(posibles.length===1?posibles[0]:null);
     if(!modo)return {estado:'pendiente',codigo:'R28_modalidad_no_resuelta',modalidad:null,referencias:[],techo:null,pasoIndividual:null};
-    const recientes=porBloque(bs.slice(0,4),modo),xs=recientes.length>=2?recientes:porBloque(bs,modo);
+    const recientes=porBloque(bs.slice(0,4),modo),xs=recientes.length>=(plan?1:2)?recientes:porBloque(bs,modo);
     const dos=xs.slice().sort((a,b)=>-ordenarMedida(a.actividad,b.actividad)).slice(0,2);
-    if(dos.length<2||ref.interrupcion)return {estado:'pendiente',codigo:ref.interrupcion?'R28_reintroduccion':'R28_sin_repeticion',modalidad:modo,referencias:copia(dos),techo:null,pasoIndividual:null};
-    const elegida=dos[1].actividad,techo={metros:elegida.metros,duracion_s:elegida.duracion_s};
+    if(dos.length<(plan?1:2)||ref.interrupcion)return {estado:'pendiente',codigo:ref.interrupcion?'R28_reintroduccion':'R28_sin_repeticion',modalidad:modo,referencias:copia(dos),techo:null,pasoIndividual:null};
+    const elegida=(dos[1]??dos[0]).actividad,techo={metros:elegida.metros,duracion_s:elegida.duracion_s};
     const par=pro.volumen.techo&&pro.volumen.par;let pasoIndividual=null;
     if(par){
       const a=porBloque([bs[par.actual.indice-1]],modo)[0]?.actividad,b=porBloque([bs[par.anterior.indice-1]],modo)[0]?.actividad;
@@ -9421,8 +9452,8 @@ const ATLASCARGAPROGRESION=(()=>{
         pasoIndividual={delta:{metros:a.metros-b.metros,duracion_s:a.duracion_s-b.duracion_s},actual:copia(a),anterior:copia(b),
           techo:{metros:techo.metros+a.metros-b.metros,duracion_s:techo.duracion_s+a.duracion_s-b.duracion_s}};
     }
-    return {estado:'referencia_observada',codigo:'R28_dos_bloques',modalidad:modo,ventanaDias:recientes.length>=2?28:56,
-      referencias:copia(dos),elegida:copia(elegida),techo,pasoIndividual,limite:'Exposición individual repetida, no tirada cómoda ni obligatoria.'};
+    return {estado:'referencia_observada',codigo:dos.length>1?'R28_dos_bloques':'R28_observacion_unica',modalidad:modo,ventanaDias:recientes.length>=2?28:56,
+      referencias:copia(dos),elegida:copia(elegida),techo,pasoIndividual,limite:'Exposición individual observada, no demuestra repetibilidad ni tirada cómoda u obligatoria.'};
   }
   function diaOrdinario(x){return x.enHorizonte&&x.disponible&&!x.parcial&&!x.carrera;}
   function oportunidades(w){return w.dias.filter(diaOrdinario);}
@@ -9494,7 +9525,7 @@ const ATLASCARGAPROGRESION=(()=>{
     try{
       const es=q.evidencias;
       if(es.bloques.length!==8||es.bloques.some((b,i)=>b.indice!==i+1||b.hasta!==M.sumar(q.contexto.fechaLocal,-1-7*i)||b.desde!==M.sumar(b.hasta,-6)))throw Error('bloques');
-      const ri=referenciaInicial(q),resp=testigosRespuesta(q),pro=pasos(q,ri,resp),tl=referenciaTirada(q,ri,pro);
+      const ri=referenciaInicial(q),resp=testigosRespuesta(q),pro=pasos(q,ri,resp,true),tl=referenciaTirada(q,ri,pro);
       const anclas=buscarAnclas(q,ri,pro,resp),p=q.periodizacion,estado=ri.techo?'parcial':'pendiente';
       return {...salida(estado,q,ri.codigo,ri.techo?'Techos consultivos sobre evidencia previa, no sesiones.':'Falta referencia personal acreditada para una dosis inicial.'),
         preparacion:copia(q),referenciaInicial:ri,respuesta:resp,progresion:pro,tiradaLarga:tl,
@@ -9516,17 +9547,34 @@ const ATLASCARGAPROGRESION=(()=>{
       salida('obsoleto',q,'R32_revision_cambiada','Datos modificados durante el cálculo.'):r;
   }
   const vigenteAlgoritmo=(r,c)=>!!(resultadoValido(r)&&vigente(r.preparacion,c));
-  function reservaPrueba(q,c){
+  function reservaPrueba(q,c,r){
     const v=q.generacion.entrada.evaluacion.resultados.viabilidad;
     const x=[v.principal,...v.secundarias].find(a=>a.id===c.id&&a.fecha===c.fecha&&a.metros===c.distancia_m);
     const t=x?.tiempo?.actual,modo=q.periodizacion.estrategia?.modalidad??q.periodizacion.testigos?.modalidadReferencia??null;
     const apta=c.importancia!=='entrenamiento'&&t&&['demostrado','estimado_ATLAS'].includes(t.origen)&&[28,56].includes(t.banda)&&
       pos(t.min_s)&&pos(t.max_s)&&t.min_s<=t.max_s&&t.modalidades?.length===1&&(!modo||t.modalidades[0]===modo);
-    const duracion=apta?{estado:'referencia_condicional_R11',min_s:t.min_s,max_s:t.max_s,reserva_s:t.max_s,
+    let duracion=apta?{estado:'referencia_condicional_R11',min_s:t.min_s,max_s:t.max_s,reserva_s:t.max_s,
       origen:t.origen,modalidad:t.modalidades[0],fuentes:copia(x.tiempo.referenciaI4?.fuente??null)}:null;
+    // Estimación de duración a esfuerzo, nunca pronóstico competitivo. No extrapolar una tirada corta a maratón.
+    if(!duracion&&modo){
+      const rs=q.evidencias.bloques.slice(0,4).flatMap(b=>b.carrera.referencias).filter(a=>a.deporte===modo&&!carreraCompetitiva(a)&&pos(a.metros)&&pos(a.duracion_s)&&a.metros>=c.distancia_m).sort((a,b)=>a.metros-b.metros||b.duracion_s/b.metros-a.duracion_s/a.metros||b.fecha.localeCompare(a.fecha));
+      let a=rs[0],fuentes=null;
+      // Caso positivo de primer maratón: continuidad y resistencia previas, exposición
+      // a la distancia inmediatamente inferior en más de un bloque y tramo preparatorio.
+      // No es una distancia mínima universal ni una equivalencia de rendimiento.
+      if(!a&&c.distancia_m===42195&&!r.respuesta.advertencia){
+        const test=q.periodizacion.testigos?.porModalidad?.find(x=>x.modalidad===modo),prev=q.periodizacion.estrategia?.checkpoint,
+          taper=q.periodizacion.taper?.seleccion?.inicioDentroHorizonte;
+        const largas=(r.tiradaLarga?.referencias??[]).map(x=>x.actividad).filter(x=>x?.metros>=21097.5&&pos(x.duracion_s)&&x.deporte===modo);
+        if(test?.C.acreditado&&test?.R.acreditado&&largas.length>=2&&prev&&taper&&M.sumar(prev.hasta,7)<taper){
+          a=largas.slice().sort((x,y)=>y.duracion_s/y.metros-x.duracion_s/x.metros)[0];fuentes=largas;
+        }
+      }
+      if(a){const tiempo=Math.ceil(c.distancia_m*a.duracion_s/a.metros);duracion={estado:'referencia_condicional_esfuerzo',min_s:tiempo,max_s:tiempo,reserva_s:tiempo,origen:'estimacion_esfuerzo_observado',modalidad:modo,fuentes:(fuentes??[a]).map(a=>({id:a.id,clave:a.clave,fecha:a.fecha,metros:a.metros,duracion_s:a.duracion_s})),limite:'Sólo presupuesto de duración por esfuerzo, no tiempo de carrera previsto ni garantía de resistencia; revisar preparación antes de competir.'};}
+    }
     return {id:c.id,fecha:c.fecha,importancia:c.importancia,metros:c.distancia_m,duracion,
       tiempoTotal_s:null,accesorios:null,limite_s:c.disponibilidad?.limite_s??null,excepcionConfirmada:c.excepcionConfirmada,
-      exigencia:c.importancia==='entrenamiento'?'por_resolver':'reserva_condicional_exigente',
+      exigencia:'reserva_condicional_exigente',
       estado:c.fecha===q.contexto.fechaLocal?'reconciliar_hoy':'reservada_condicional',
       motivo:'Distancia oficial una sola vez. Tiempo R11, si existe, es referencia del bloque competitivo, no duración total ni garantía.'};
   }
@@ -9551,13 +9599,22 @@ const ATLASCARGAPROGRESION=(()=>{
     return {metros:suma('metros'),duracion_s:suma('duracion_s'),dias:k,referencia:b.indice,
       limite:'Cota de subconjunto de días observados, no dosis; no convertir tiempo a distancia ni forzar dobles.'};
   }
-  function techoTiradaSemana(r,techo,ds,dimension,protegida){
+  function techoTiradaSemana(r,techo,ds,dimension,protegida,refSemana=null){
     const t=r.tiradaLarga;if(!t?.techo||!techo||!ds.length||!positivo(techo))return {estado:'pendiente_o_no_aplicable',techo:null,obligatoria:false};
     if(protegida)return {estado:'condicional_recuperacion_o_taper',techo:null,obligatoria:false,referencia:t.techo};
-    const fuente=dimension==='volumen'&&t.pasoIndividual?t.pasoIndividual.techo:t.techo;
+    const paso=r.progresion?.volumen?.delta,mayor=t.referencias?.[0]?.actividad;
+    const compatible=dimension==='volumen'&&paso&&mayor&&mayor.metros>=t.techo.metros&&mayor.duracion_s>=t.techo.duracion_s&&
+      mayor.metros-t.techo.metros<=paso.metros&&mayor.duracion_s-t.techo.duracion_s<=paso.duracion_s+1e-6;
+    let fuente=compatible?{metros:mayor.metros,duracion_s:mayor.duracion_s}:dimension==='volumen'&&t.pasoIndividual?t.pasoIndividual.techo:t.techo;
+    let actividad=compatible?mayor:t.elegida;
+    // Consolidar la tirada de la semana de referencia, no repetir automáticamente la mayor de todo el historial.
+    if(dimension!=='volumen'&&refSemana){
+      const a=r.preparacion.evidencias.bloques[refSemana.indice-1]?.carrera.referencias.filter(x=>x.deporte===t.modalidad&&!carreraCompetitiva(x)&&pos(x.metros)&&pos(x.duracion_s)).sort((x,y)=>-ordenarMedida(x,y))[0];
+      if(a&&a.metros<=fuente.metros&&a.duracion_s<=fuente.duracion_s){fuente={metros:a.metros,duracion_s:a.duracion_s};actividad=a;}
+    }
     const disponibles=ds.every(x=>n(x.limite_s)!==null)?Math.max(...ds.map(x=>x.limite_s)):null;
     const v={metros:Math.min(fuente.metros,techo.metros),duracion_s:Math.min(fuente.duracion_s,techo.duracion_s,disponibles??Infinity)};
-    return {estado:'techo_condicional',techo:v,obligatoria:false,referencia:copia(t.elegida),pasoIndividual:dimension==='volumen'?copia(t.pasoIndividual):null,
+    return {estado:'techo_condicional',techo:v,obligatoria:false,referencia:copia(actividad),pasoIndividual:dimension==='volumen'?copia(t.pasoIndividual):null,
       limite:'No se garantiza que ambos techos sean alcanzables conjuntamente ni que encaje una sesión completa; sin convertir por ritmo.'};
   }
   function calidadSemana(v,rs,obs,ds){
@@ -9583,7 +9640,7 @@ const ATLASCARGAPROGRESION=(()=>{
     if(!resultadoValido(r))return null;
     try{
       const q=r.preparacion,w=P.semana(q.generacion,q.periodizacion,lunes);if(!w)return null;
-      const ds=oportunidades(w),obs=observacionSemana(q,lunes),rs=w.carreras.map(c=>reservaPrueba(q,c)),
+      const ds=oportunidades(w),obs=observacionSemana(q,lunes),rs=w.carreras.map(c=>reservaPrueba(q,c,r)),
         ref=r.referenciaInicial,anc=r.perfil.anclas,pro=r.progresion,resp=r.respuesta;
       const condiciones=[],conflictos=[],causas=[],tieneTaper=w.segmentos.some(x=>x.fase==='taper'),
         fasePendiente=w.segmentos.some(x=>x.fase===null),recuperacion=w.recuperacionCondicional.length>0;
@@ -9621,11 +9678,40 @@ const ATLASCARGAPROGRESION=(()=>{
       }
       let v=copia(baseTecho),seleccion=ref.representativo,dimension=null,tipo=w.tipo??'consolidacion';
       const ancla=anc.progresion,compatible=semanaCompleta(w)&&encajaVector(baseTecho,ds);
-      const puedePaso=compatible&&ancla&&lunes>=ancla.lunes&&!tieneTaper&&!recuperacion&&!resp.advertencia&&w.fase!=='base'&&encajaVector(ancla.techo,ds);
-      if(puedePaso){v=copia(ancla.techo);dimension=ancla.dimension;tipo=lunes===ancla.lunes?'progresion':'consolidacion';causas.push('R27_paso_unico_no_compuesto');}
-      else causas.push('R25_referencia_inicial_consolidada');
+      // Canon v2: 3:1 preferente; incremento prudente del 5 % como techo, no cuota.
+      // Sólo semanas ordinarias completas; excepciones y reservas no crean escalones.
+      const ocho=(q.evidencias.semanasCiviles??[]).map(vector);
+      const cuatro=ocho.slice(0,4),antiguas=ocho.slice(4);
+      const regular=ocho.length===8&&ocho.every(x=>x&&positivo(x));
+      const caida=regular&&mediana(cuatro.map(x=>x.metros))<mediana(antiguas.map(x=>x.metros))&&cuatro.every((x,i)=>i===0||cuatro[i-1].metros<=x.metros);
+      const tolera=regular&&cuatro.every((x,i)=>i===0||cuatro[i-1].metros>x.metros)&&resp.porBloque?.slice(0,4).length===4&&resp.porBloque.slice(0,4).every(x=>x.favorable);
+      const cicloCarga=regular?(caida?2:tolera?4:3):ocho.some(x=>x&&x.metros===0)?2:3;
+      const pasoCanon=cicloCarga===2?1.02:1.05;
+      let cargaCiclo=0,progresiones=0,descarga=false,reentrada=false;
+      if(!resp.advertencia&&anc.primeraCompleta&&!ref.interrupcion){
+        for(let l=anc.primeraCompleta;l<=lunes;l=M.sumar(l,7)){
+          const x=P.semana(q.generacion,q.periodizacion,l);
+          if(!x||!semanaCompleta(x)||x.recuperacionCondicional.length||x.segmentos.some(y=>y.fase==='taper'||!y.fase)||!encajaVector(baseTecho,oportunidades(x)))continue;
+          descarga=cargaCiclo===cicloCarga;reentrada=cargaCiclo===0&&progresiones>0;
+          if(descarga)cargaCiclo=0;
+          else{if(cargaCiclo>0)progresiones++;cargaCiclo++;}
+        }
+      }
+      const puedePaso=compatible&&!tieneTaper&&!recuperacion&&!resp.advertencia&&!ref.interrupcion&&anc.primeraCompleta&&lunes>=anc.primeraCompleta&&!!w.fase;
+      const ciclo=progresiones;
+      if(puedePaso){
+        const factor=Math.pow(pasoCanon,progresiones)*(descarga?0.8:1);
+        v={...baseTecho,metros:Math.floor(baseTecho.metros*factor/1000)*1000,duracion_s:Math.ceil(baseTecho.duracion_s*factor)};
+        tipo=descarga?'descarga':reentrada?'reentrada':progresiones?'progresion':'consolidacion';dimension=descarga?null:'volumen';
+        causas.push('CANON2_trayectoria_prospectiva','CANON2_ciclo_'+cicloCarga+'_1');
+      }else causas.push('R25_referencia_inicial_consolidada');
       if(resp.advertencia||recuperacion){
-        const menorRef=escalonInferior(q,ref,v,ds);
+        let menorRef=escalonInferior(q,ref,v,ds);
+        if(!menorRef&&ref.representativo&&positivo(v)){
+          const rs=q.evidencias.bloques[ref.representativo.indice-1].carrera.referencias.filter(x=>!carreraCompetitiva(x)&&pos(x.metros)&&pos(x.duracion_s)).sort(ordenarMedida);
+          const a=rs[0];if(a){const z={metros:Math.max(0,v.metros-a.metros),duracion_s:Math.max(0,v.duracion_s-a.duracion_s),sesiones:Math.max(0,v.sesiones-1),dias:Math.max(0,v.dias-1)};
+            if(positivo(z)&&encajaVector(z,ds))menorRef={...ref.representativo,vector:z,estado:'reduccion_planificada_R30'};}
+        }
         dimension=null;
         if(!menorRef&&ds.length)condiciones.push('R30_sin_escalon_inferior_compatible');
         if(menorRef){v=copia(menorRef.vector);seleccion=menorRef;tipo=recuperacion?'recuperacion':lunes===anc.primeraAdvertencia?'descarga':'consolidacion';causas.push('R30_escalon_inferior_observado');}
@@ -9646,7 +9732,10 @@ const ATLASCARGAPROGRESION=(()=>{
         else{tipo=null;if(ds.length)condiciones.push('R30_taper_sin_escalon_justificado');}
         if(!equivalente)condiciones.push('R30_taper_tramos_no_equivalentes');
         if(!previa)condiciones.push('R30_taper_sin_tramo_previo_equivalente');
-        if(previa&&!resp.advertencia&&!recuperacion)v=copia(previa.techo);
+        if(previa&&!resp.advertencia&&!recuperacion){
+          const factor=Math.pow(pasoCanon,progresiones);
+          v={...baseTecho,metros:Math.floor(baseTecho.metros*factor/1000)*1000,duracion_s:Math.ceil(baseTecho.duracion_s*factor)};
+        }
         else if(previa)v=limite(v,previa.techo);
         taper={estado:equivalente&&menorRef?'reduccion_condicional':'pendiente_encaje',tramoPrevio:previa?copia(previa):null,
           equivalente,referenciaInferior:menorRef,techoOrdinario:ordinariaTaper,competicionSeparada:true,porcentaje:null};
@@ -9680,13 +9769,23 @@ const ATLASCARGAPROGRESION=(()=>{
         obs.estado==='parcial'||rs.length||fasePendiente||w.transicion||!compatible?'cota_condicional':'techo_condicional';
       const techoOrdinario=sinOrdinaria?cero:conflictos.length||faltaDosis?null:positivo(margenSinOportunidad)?margenSinOportunidad:
         margenSinOportunidad.dias===0?cero:null;
+      let larga=techoTiradaSemana(r,techoOrdinario,ds,null,!!(resp.advertencia||recuperacion||tieneTaper),null);
+      if(puedePaso&&r.tiradaLarga?.techo&&techoOrdinario){
+        const inicial=r.tiradaLarga.techo,objetivo=q.generacion.entrada.configuracion.distancia_m;
+        const orientativo=({5000:16000,10000:20000,21097.5:24000,42195:34000})[objetivo];
+        let metros=Math.floor(inicial.metros/1000)*1000;
+        for(let i=0;i<progresiones;i++)metros=Math.min(Math.max(inicial.metros,orientativo),metros+Math.min(2000,Math.floor(metros*0.1/1000)*1000));
+        if(descarga)metros=Math.floor(metros*0.8/1000)*1000;
+        const tiempo=Math.ceil(metros*inicial.duracion_s/inicial.metros);
+        larga={...larga,estado:'techo_condicional',techo:{metros:Math.min(metros,techoOrdinario.metros),duracion_s:Math.min(tiempo,techoOrdinario.duracion_s)},prospectivaCanon2:true};
+      }
       const calidad=calidadSemana({...techoTotal,dias:Math.min(techoTotal.dias,obs.vectorInferior.dias+reserva.dias+ds.length)},rs,obs,ds);
       return {...estructura,estado:conflictos.length?'conflicto':sinOrdinaria?w.estado:faltaDosis||!techoOrdinario?'pendiente':'condicional',
         tipoSemana:sinOrdinaria?null:tipo,dimension,referencia:copia(seleccion),techoTotal,techoOrdinario,
         reservasSumadas:totalReservado,margen:{estado:margenEstado,techo:conflictos.length||faltaDosis&&!sinOrdinaria?null:margenSinOportunidad,
           cotaSuperiorAritmetica:margenSinOportunidad,consumoObservadoInferior:copia(obs.vectorInferior),consumoConReservasCondicionales:consumo,subconjunto,limiteTemporalOrdinario_s:t,
           exacto:false,limite:'Techos independientes; el consumo incompleto sólo acota superiormente el margen, no acredita dosis disponible.'},
-        tiradaLarga:techoTiradaSemana(r,techoOrdinario,ds,dimension,!!(resp.advertencia||recuperacion||tieneTaper)),
+        tiradaLarga:larga,
         calidad,taper};
     }catch{return null;}
   }
@@ -10149,15 +10248,32 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
     if(tl&&(!tl.techo||r.carga.tiradaLarga.modalidad!==c.modo))return null;
     const hist=historical(r,c.modo).filter(a=>exact(a)&&a.vueltas.secuencia.every(v=>v.tipoEsfuerzo!=='recuperacion'&&
       compatible(v,i,o.confirmaciones?.esfuerzoActividades?.some?.(x=>x.id===a.id&&x.estimulo===t&&x.esfuerzoConfirmado===true)===true)));
+    if(!hist.length&&(r.tipo==='preparacion_prescripcion'||c.adaptacion)&&low.includes(t)){
+      const observadas=r.evidencias.carreras.filter(a=>a.bloque>=1&&a.bloque<=4&&(!c.rec||a.bloque===w.referencia?.indice)&&!a.hoy&&a.deporte===c.modo&&!a.competicionAcreditada&&a.eventType!=='race'&&pos(a.metros)&&pos(a.duracion_s)&&noAdversa(a)).sort((a,b)=>(tl||c.planComposicion&&!c.rec?b.metros-a.metros:a.metros-b.metros)||a.duracion_s-b.duracion_s||orderRecent(a,b));
+      const intensidad=intensity(ri,t,'esfuerzo');
+      if(!intensidad)return null;
+      for(const a of observadas){
+        const rr=range(intensidad,a),m=1000*floor(Math.min(tl?.prospectivaCanon2&&!c.rec?tl.techo.metros:a.metros,c.cap.metros,tl?.techo?.metros??Infinity,Math.min(tl?.prospectivaCanon2&&!c.rec?tl.techo.duracion_s:a.duracion_s,c.cap.duracion_s,tl?.techo?.duracion_s??Infinity)*1000/rr.max)/1000);
+        if(m<1000)continue;
+        const f=[ref(a),sourceR(ri,t)];
+        const b=paso({fase:'principal',seccion:'principal',rol:'rodaje',fin:'distancia',cantidad:m,i:intensidad,obs:a,fuentes:f});
+        if(b)return defCarrera(o,c,[b],'continua',f,{exposicion:ref(a),formatoDetalle:'continuo'});
+      }
+    }
     if(!hist.length)return null;
     // Si hay advertencia o R30, no recuperar una dosis de otro bloque más exigente.
-    const aptas=hist.filter(a=>!c.rec||a.bloque===w.referencia?.indice).sort((a,b)=>Number(a.bloque>4)-Number(b.bloque>4)||preferred(a,b,w));
+    const dosisPosible=a=>{const rr=range(i,a);return rr?floor(Math.min(a.metros,c.cap.metros,Math.min(a.duracion_s,c.cap.duracion_s)*1000/rr.max)/1000):0;};
+    const aptas=hist.filter(a=>!c.rec||a.bloque===w.referencia?.indice).sort((a,b)=>Number(a.bloque>4)-Number(b.bloque>4)||(tl?b.metros-a.metros:c.planComposicion&&!c.rec?dosisPosible(b)-dosisPosible(a):0)||preferred(a,b,w));
     for(const a of aptas){
       const rr=range(i,a);if(!rr)continue;
-      const topeM=Math.min(a.metros,c.cap.metros,tl?.techo?.metros??Infinity),topeT=Math.min(a.duracion_s,c.cap.duracion_s,tl?.techo?.duracion_s??Infinity);
+      const pasoPersonal=c.planComposicion&&!c.rec&&tl&&w.dimension==='volumen'?r.carga.tiradaLarga.pasoIndividual:null;
+      const ampliar=pasoPersonal&&a.id===pasoPersonal.actual?.id;
+      const prospectivo=c.planComposicion&&!c.rec&&w.dimension==='volumen'&&w.techoTotal&&r.carga.referenciaInicial.techo;
+      const factor=prospectivo?Math.max(1,w.techoTotal.metros/r.carga.referenciaInicial.techo.metros):1;
+      const topeM=Math.min(tl?.prospectivaCanon2&&!c.rec?tl.techo.metros:a.metros*factor+(ampliar&&!prospectivo?pasoPersonal.delta.metros:0),c.cap.metros,tl?.techo?.metros??Infinity),topeT=Math.min(tl?.prospectivaCanon2&&!c.rec?tl.techo.duracion_s:a.duracion_s*factor+(ampliar&&!prospectivo?pasoPersonal.delta.duracion_s:0),c.cap.duracion_s,tl?.techo?.duracion_s??Infinity);
       const m=1000*floor(Math.min(topeM,topeT*1000/rr.max)/1000);
       if(m<1000)continue;
-      const f=[ref(a),sourceR(ri,t),...(i.tipo==='esfuerzo'?[{regla:'R35',confirmacion:copy(o.confirmaciones.esfuerzoActividades.find(x=>x.id===a.id&&x.estimulo===t&&x.esfuerzoConfirmado===true))}]:[]),...a.vueltas.secuencia.map(v=>ref(a,v)),...(tl?[{regla:'R28',referencia:copy(tl)}]:[])];
+      const f=[ref(a),sourceR(ri,t),...(i.tipo==='esfuerzo'?[{regla:'R35',confirmacion:copy(o.confirmaciones?.esfuerzoActividades?.find(x=>x.id===a.id&&x.estimulo===t&&x.esfuerzoConfirmado===true))}]:[]),...a.vueltas.secuencia.map(v=>ref(a,v)),...(tl?[{regla:'R28',referencia:copy(tl)}]:[])];
       const b=paso({fase:'principal',seccion:'principal',rol:'rodaje',fin:'distancia',cantidad:m,i,obs:a,fuentes:f});
       if(!b)continue;
       return defCarrera(o,c,[b],'continua',f,{exposicion:ref(a),formatoDetalle:'continuo'});
@@ -10356,6 +10472,71 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
     return candidates[0]?.b??[];
   }
   const wDimension=c=>c.contexto.dimension;
+  // R37 rectificada: introducción prospectiva moderada, sólo en composición de plan.
+  function calidadProspectiva(r,w,o,c){
+    if(!c.planComposicion||!['desarrollo','especifica','taper'].includes(c.fase)||c.fase==='taper'&&o.estimulo!=='especifico'||c.rec||!['umbral','tempo','especifico','vo2_max','repeticiones_rapidas','tirada_especifica'].includes(o.estimulo)||o.formato&&o.formato!=='homogeneo')return null;
+    const larga=o.estimulo==='tirada_especifica';
+    const varianteLarga=larga?(c.fase==='desarrollo'?(w.numero%4===0?'progresiva':'final_rapido'):'especifica'):null;
+    const tipo=larga?(varianteLarga==='especifica'?'especifico':'umbral'):o.estimulo==='tempo'?'umbral':o.estimulo;
+    const ri=tipo==='especifico'?specific(r,o,c):reference(r,tipo),re=reference(r,'rodaje_facil');
+    let it=intensity(ri,tipo);const ie=intensity(re,'rodaje_facil','esfuerzo');
+    const meta=r.evidencias.intensidad.objetivoConfigurado?.principal;
+    if(tipo==='especifico'&&closed(it)&&pos(meta?.ritmo_s_km)){
+      const objetivo=meta.ritmo_s_km;
+      it={tipo:'ritmo',min:objetivo,max:objetivo,fuente:{regla:'CANON2_ritmo_objetivo',objetivo:copy(meta),capacidad:copy(ri)}};
+    }
+    if(!closed(it)||!ie)return null;
+    const ae=intensity(reference(r,'aerobico_sostenido'),'aerobico_sostenido');
+    if(o.estimulo==='tempo'||larga&&varianteLarga!=='especifica'){
+      if(!closed(ae)||ae.max<=it.max)return null;
+      const ritmo=Math.round((it.max+ae.max)/2);
+      it={tipo:'ritmo',min:ritmo,max:ritmo,fuente:{regla:'CANON2_tempo_subumbral',umbral:copy(ri),aerobico:copy(ae)}};
+    }
+    const aptas=r.evidencias.carreras.filter(a=>a.bloque>=1&&a.bloque<=4&&!a.hoy&&a.deporte===c.modo&&pos(a.metros)&&pos(a.duracion_s)&&noAdversa(a));
+    const contacto=['vo2_max','repeticiones_rapidas'].includes(tipo)?500:1000;
+    const rapido=aptas.find(a=>(a.competicionAcreditada||a.eventType==='race')&&a.metros>=contacto&&pace(a)<=it.max||a.vueltas.secuencia.some(v=>v.faseGarmin==='principal'&&v.tipoEsfuerzo==='carrera'&&v.metros>=contacto&&pos(pace(v))&&pace(v)<=it.max));
+    const faciles=aptas.filter(a=>!a.competicionAcreditada&&a.eventType!=='race'&&pace(a)>it.max).sort((a,b)=>a.metros-b.metros||a.duracion_s-b.duracion_s||orderRecent(a,b));
+    if(!rapido||new Set(faciles.map(a=>a.bloque)).size<2)return null;
+    // Larga específica: conservar la distancia ya planificada, introducir intensidad sólo si cabe.
+    const largaM=larga?1000*floor(Math.min(w.tiradaLarga?.techo?.metros??0,c.cap.metros)/1000):null;
+    if(larga&&(!largaM||!['desarrollo','especifica'].includes(c.fase)))return null;
+    for(const a of (larga?faciles.filter(x=>x.metros>=largaM):faciles)){
+      const rr=range(ie,a);if(!rr)continue;
+      const fs=[ref(a),ref(rapido),{regla:'R37_rectificada',motivo:'Introducción breve por capacidad y base observadas, sin exigir réplica histórica.'}];
+      const acreditada=Math.max(contacto,...aptas.flatMap(x=>[(x.competicionAcreditada||x.eventType==='race')&&pace(x)<=it.max?x.metros:0,...x.vueltas.secuencia.filter(v=>v.faseGarmin==='principal'&&v.tipoEsfuerzo==='carrera'&&pos(pace(v))&&pace(v)<=it.max).map(v=>v.metros)]));
+      const seg=r.carga.preparacion.periodizacion.estrategia.segmentos.find(x=>x.fase===c.fase);
+      const semanas=seg?Math.max(0,Math.floor((Date.parse(o.fecha??w.lunes)-Date.parse(seg.desde))/604800000)):0;
+      const unidad=tipo==='vo2_max'||tipo==='repeticiones_rapidas'||acreditada<2000?500:1000;
+      const maxima=larga?largaM:Math.floor(Math.min(a.metros,c.cap.metros)/1000)*1000;
+      const deseado=c.fase==='taper'?1:Math.min(Math.floor(acreditada/unidad)+Math.floor(semanas/2),Math.floor((1000+semanas*unidad)/unidad));
+      for(let reps=Math.max(1,deseado);reps>=1;reps--){
+        const work=paso({fase:'principal',seccion:'principal',rol:'trabajo',fin:'distancia',cantidad:unidad,i:it,fuentes:[...fs,sourceR(ri,tipo)]});
+        const rec=paso({fase:'recuperacion',seccion:'principal',rol:'recuperacion',modalidad:'trote',fin:'distancia',cantidad:unidad/2,i:ie,obs:a,fuentes:fs});
+        if(!work||!rec)continue;
+        let main=Array.from({length:reps},(_,i)=>i===reps-1?[work]:[work,rec]).flat();
+        if(larga&&varianteLarga!=='especifica'){
+          const tramo=paso({fase:'principal',seccion:'principal',rol:'trabajo',fin:'distancia',cantidad:reps*unidad,i:it,fuentes:[...fs,sourceR(ri,tipo)]});
+          if(!tramo||reps*unidad>acreditada)continue;
+          main=[tramo];
+          if(varianteLarga==='progresiva'){
+            if(!closed(ae)||ae.max<=it.max||rr.min<=ae.max)continue;
+            const medio=paso({fase:'principal',seccion:'principal',rol:'trabajo',fin:'distancia',cantidad:reps*unidad,i:ae,fuentes:fs});
+            if(!medio)continue;main.unshift(medio);
+          }
+        }
+        const m=sum(main,'distancia_m'),t=sum(main,'duracion_s');
+        const max=floor(Math.min(maxima,m+(Math.min(a.duracion_s,c.cap.duracion_s)-t)*1000/rr.max)/1000)*1000;
+        if(max<m+2000||larga&&max!==largaM)continue;
+        const pre=larga&&varianteLarga!=='especifica'?max-m-1000:Math.floor((max-m)/2/1000)*1000,post=max-m-pre;
+        const wu=paso({fase:'calentamiento',seccion:'calentamiento',rol:'rodaje',fin:'distancia',cantidad:pre,i:ie,obs:a,fuentes:fs});
+        const cd=paso({fase:'enfriamiento',seccion:'enfriamiento',rol:'enfriamiento',fin:'lap',cantidad:post,i:ie,obs:a,fuentes:fs});
+        if(!wu||!cd)continue;
+        const d=defCarrera({...o,finalidad:larga?(varianteLarga==='especifica'?'Desarrollar resistencia específica en una tirada de distancia ya asumida.':'Desarrollar control de ritmo y resistencia en una tirada de distancia ya asumida.'):tipo==='especifico'?'Desarrollar la tolerancia al ritmo objetivo con repeticiones y recuperaciones fáciles.':'Desarrollar la capacidad actual mediante trabajo fraccionado y recuperaciones fáciles.'},c,[wu,...main,cd],'bloques',fs,{formatoDetalle:varianteLarga==='progresiva'?'progresivo':'homogeneo',...(varianteLarga==='progresiva'?{titulo:'Tirada larga progresiva'}:varianteLarga==='final_rapido'?{titulo:'Tirada larga con final rápido'}:{}),exposicion:ref(a),activaciones:0});
+        if(validarDefinicion(d,c.cap).valida&&d.tiempo_s<=a.duracion_s&&d.distancia_m<=a.metros)return d;
+      }
+    }
+    return null;
+  }
   function calidad(r,w,o,c){
     const t=o.estimulo==='tempo'?(o.tempo??'umbral'):o.estimulo==='tirada_especifica'?'especifico':o.estimulo;
     const ri=t==='especifico'?specific(r,o,c):reference(r,t);
@@ -10368,11 +10549,13 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
       // Base y puesta a punto no estrenan formatos. Al menos dos exposiciones
       // corroboradas de la misma estructura y dosis, no simple igualdad de título.
       if((c.independiente||['base','taper'].includes(c.fase))&&!ps.some(q=>q.a.fecha!==p.a.fecha&&JSON.stringify(q.grupos.map(g=>[g.trabajo.metros,g.trabajo.duracion_s,g.rec?.metros,g.rec?.duracion_s]))===JSON.stringify(p.grupos.map(g=>[g.trabajo.metros,g.trabajo.duracion_s,g.rec?.metros,g.rec?.duracion_s]))))continue;
-      const wu=partePreparacion(r,p,hist,'calentamiento','distancia'),cd=partePreparacion(r,p,hist,'enfriamiento','lap');
-      if(!wu?.b||!cd?.b)continue;
       const conjunta=p.wu.length&&p.cd.length?[p.a]:hist.filter(a=>exact(a)&&recent(r,a)&&a.vueltas.secuencia.some(v=>v.faseGarmin==='calentamiento')&&a.vueltas.secuencia.some(v=>v.faseGarmin==='enfriamiento')).sort((a,b)=>a.metros-b.metros||a.duracion_s-b.duracion_s||orderRecent(a,b));
       if(!conjunta.length)continue;
+      if(['volumen','frecuencia'].includes(w.dimension)&&p.a.bloque!==r.carga.referenciaInicial?.representativo?.indice)continue;
       const all=p.grupos.map(g=>work(r,o,c,p,g,hist,ri));
+      if(!all.some(Boolean))continue;
+      const wu=partePreparacion(r,p,hist,'calentamiento','distancia'),cd=partePreparacion(r,p,hist,'enfriamiento','lap');
+      if(!wu?.b||!cd?.b)continue;
       // Subconjunto ordenado contiguo (sin inventar enlace ni recortar recuperaciones).
       // Una sesión homogénea simple no exige variar: primero mínimo familiar que cabe.
       function* subsetCandidates(){
@@ -10485,11 +10668,13 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
     if(rs.length!==1)return output(r,w.lunes,o,'pendiente','R41_reserva_no_univoca','Seleccionar una reserva exacta por identidad y fecha.',{reservas:copy(rs)});
     const x=rs[0],config=r.carga.preparacion.generacion.entrada.configuracion;
     const conf=x.id===config.id?{nombre:config.nombre,objetivo:config.objetivo}:config.secundarias.find(y=>y.id===x.id&&y.fecha===x.fecha);
-    const c={modo:x.duracion?.modalidad??o.modalidad??r.carga.preparacion.periodizacion.estrategia?.modalidad??null,calidad:x.importancia!=='entrenamiento'};
+    const c={modo:x.duracion?.modalidad??o.modalidad??r.carga.preparacion.periodizacion.estrategia?.modalidad??null,calidad:true};
     const f=[{regla:'R29_R41',reserva:copy(x),objetivoConfigurado:copy(conf?.objetivo)}];
     const rx=r.evidencias.intensidad.especificas.find(y=>y.metros===x.metros);
-    const i=x.duracion&&rx?.ritmo?intensity(rx,'especifico'):null;
-    const b=i?paso({fase:'principal',seccion:'principal',rol:'trabajo',fin:'distancia',cantidad:x.metros,i,fuentes:[...f,sourceR(rx,'especifico')]}):
+    const i=x.duracion&&rx?.ritmo&&x.duracion.origen!=='estimacion_esfuerzo_observado'?intensity(rx,'especifico'):null;
+    const refEsfuerzo=x.duracion?.origen==='estimacion_esfuerzo_observado'?x.duracion:null;
+    const ie=refEsfuerzo?{tipo:'esfuerzo',texto:'Esfuerzo conservador, ajustado a las sensaciones; la marca no se garantiza.',fuente:{regla:'R41_rectificada',tipo:'competicion',referencias:copy(refEsfuerzo.fuentes)}}:null;
+    const b=i?paso({fase:'principal',seccion:'principal',rol:'trabajo',fin:'distancia',cantidad:x.metros,i,fuentes:[...f,sourceR(rx,'especifico')]}):ie?paso({fase:'principal',seccion:'principal',rol:'trabajo',fin:'distancia',cantidad:x.metros,i:ie,obs:{metros:x.metros,duracion_s:refEsfuerzo.reserva_s},fuentes:[...f,ie.fuente]}):
       {fase:'principal',seccion:'principal',rol:'trabajo',modalidad:'carrera',fin:'distancia',distancia_m:x.metros,duracion_s:null,ritmo:null,intensidadObjetivo:null,dosis:{unidad:'m',valor:x.metros},fuentes:f,estimacion:{magnitud:'segundos',min:null,max:null,metodo:'sin_referencia_R11',fuentes:f}};
     if(i&&b){b.intensidadObjetivo=null;b.ritmo=null;b.estimacion.metodo='referencia_R11_estimacion_no_objetivo';}
     const reserva=copy(x),extra={reserva,objetivoConfigurado:copy(conf?.objetivo),referenciaR11:copy(rx),asociados:[],conflictos:copy(w.conflictos),condiciones:copy(w.condiciones)};
@@ -10511,7 +10696,7 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
       const w=perfilComposicion??P.semana(r,l)?.perfilCarga;if(!w)return out('pendiente','R33_entrada_no_acreditada','Sin perfil semanal vigente del contrato I3.');
       if(o.estimulo==='competicion')return competicion(r,w,o);
       if(o.asociados?.length)return out('incompatible','R41_asociados_solo_competicion','Los complementos deben consultarse con su reserva.');
-      const c=contexto(r,w,o),pro=(estado,codigo,motivo,extra={})=>out(estado,codigo,motivo,{contextoPrescripcion:c.contexto,condiciones:c.condicion,...extra});
+      const c={...contexto(r,w,o),planComposicion:!!perfilComposicion},pro=(estado,codigo,motivo,extra={})=>out(estado,codigo,motivo,{contextoPrescripcion:c.contexto,condiciones:c.condicion,...extra});
       if(w.conflictos.length)return pro('incompatible','R33_conflicto_I3','Conflictos de carga/reservas sin resolver.',{conflictos:copy(w.conflictos)});
       if(!c.ds.length)return pro('incompatible','R33_disponibilidad','No existe oportunidad ordinaria completa en el ámbito solicitado.');
       if(!c.cap||!pos(c.cap.duracion_s)||o.estimulo!=='fuerza'&&(!pos(c.cap.metros)||w.techoOrdinario.sesiones<1||w.techoOrdinario.dias<1))return pro('pendiente','R33_techo_no_acreditado','Sin margen positivo conjunto acreditado.');
@@ -10519,12 +10704,12 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
         const f=fuerza(r,w,o,c);return f.def?resultadoDef(r,w,o,c,f.def,'R42_plantilla_tecnica',['R42_confirmar_ejecucion_y_encaje']):pro(f.estado??'pendiente',f.codigo,'Falta soporte para una definición de fuerza compatible.',{fuentes:f.fuentes??[]});
       }
       if(!modes.includes(c.modo)||c.modoE&&c.modoE!==c.modo)return pro('pendiente','R33_modalidad_no_resuelta','No se fusionan modalidades de carrera.');
-      if((c.rec||!c.fase)&&!low.includes(o.estimulo))return pro('pendiente','R34_proteccion_o_fase','No introducir exigencia con recuperación, advertencia o fase irresuelta.');
+      if((c.rec||!c.fase)&&!low.includes(o.estimulo)&&!(c.planComposicion&&o.estimulo==='tirada_larga'&&w.tipoSemana==='descarga'&&!r.carga.respuesta?.advertencia&&!w.recuperacionCondicional.length))return pro('pendiente','R34_proteccion_o_fase','No introducir exigencia con recuperación, advertencia o fase irresuelta.');
       if(c.fase==='taper'&&!low.includes(o.estimulo)&&!c.calidad)return pro('pendiente','R34_taper','Priorizar dosis reducidas y estímulos familiares.');
-      if(['especifico','tirada_especifica'].includes(o.estimulo)&&c.fase!=='especifica'&&c.fase!=='taper')return pro('pendiente','R34_especificidad','Fase no acredita el trabajo específico.');
-      if(c.calidad&&(w.calidad?.margenOrientativo==null||w.calidad.margenOrientativo<1||w.calidad.alertas.length||!r.carga.respuesta?.porBloque?.[0]?.favorable))return pro('pendiente','R34_calidad_sin_margen','Sin ocasión de calidad y respuesta compatibles acreditadas.');
+      if(['especifico','tirada_especifica'].includes(o.estimulo)&&c.fase!=='especifica'&&c.fase!=='taper'&&!(c.planComposicion&&c.fase==='desarrollo'))return pro('pendiente','R34_especificidad','Fase no acredita el trabajo específico.');
+      if(c.calidad&&(w.calidad?.margenOrientativo==null||w.calidad.margenOrientativo<1||w.calidad.alertas.length||(!c.planComposicion&&!r.carga.respuesta?.porBloque?.[0]?.favorable)))return pro('pendiente','R34_calidad_sin_margen','Sin ocasión de calidad y respuesta compatibles acreditadas.');
       if(o.estimulo==='tirada_larga'&&!w.tiradaLarga?.techo)return pro('pendiente','R28_tirada_pendiente','Sin techo individual de tirada larga.');
-      const d=c.calidad?calidad(r,w,o,c):rodaje(r,w,o,c);
+      const d=c.calidad?(c.planComposicion&&!o.aceleraciones&&!o.confirmaciones?.patronCalentamiento?(calidadProspectiva(r,w,o,c)??calidad(r,w,o,c)):calidad(r,w,o,c)):rodaje(r,w,o,c);
       if(!d)return pro('pendiente','R36_R39_evidencia_o_encaje','Sin exposición individual y estructura compatibles con los límites.');
       return resultadoDef(r,w,o,c,d,c.calidad?'R37_R39_calidad':'R36_rodaje',c.calidad?['R34_predominio_y_separacion_semanales_pendientes',...(d.activaciones?['R39_activaciones_controladas']:[])]:[]);
     }catch{return out('pendiente','R43_calculo_no_completado','No se ha podido prescribir sin asumir evidencia.');}
@@ -10564,18 +10749,18 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
       {titulo:cfg.nombre,reserva:copy(x),objetivoConfigurado:copy(cfg.objetivo),asociados:[],exigenciaI5:'baja_acreditada'});
     return validarDefinicion(d).valida?d:null;
   }
-  function prescribirTaperComposicion(r,l,o,cota,w=P.semana(r,l)?.perfilCarga){
-    const lim=w?.margen?.cotaSuperiorAritmetica,menor=w?.taper?.referenciaInferior?.vector;
-    // Sólo reducción demostrada por I5 frente a tramo previo, con escalón histórico R30 y
-    // dentro de cada cota I3. No habilita intensidad, fuerza, tirada ni techo arbitrario.
-    if(!w||!lim||!menor||!low.includes(o.estimulo)||w.conflictos.length||!w.segmentos.some(s=>s.fase==='taper'&&o.fecha>=s.desde&&o.fecha<=s.hasta)||
-      !['metros','duracion_s','sesiones','dias'].every(k=>nonneg(cota?.[k])&&cota[k]<=lim[k]&&cota[k]<=menor[k]))return null;
-    const wr={...w,techoOrdinario:copy(cota)};
+  function prescribirTaperComposicion(r,l,o,cota,w=P.semana(r,l)?.perfilCarga, largaTaper=null){
+    const lim=w?.margen?.cotaSuperiorAritmetica;
+    // Reducción de carga ordinaria frente al tramo previo propuesto, dentro de cada cota I3.
+    // La composición y su verificación recalculan esa reducción; no se exige un escalón idéntico histórico.
+    if(!w||!lim||!low.concat(hard, largaTaper?['tirada_larga']:[]).includes(o.estimulo)||w.conflictos.length||!w.segmentos.some(s=>s.fase&&o.fecha>=s.desde&&o.fecha<=s.hasta)||
+      !['metros','duracion_s','sesiones','dias'].every(k=>nonneg(cota?.[k])&&cota[k]<=lim[k]))return null;
+    const wr={...w,techoOrdinario:copy(cota),...(largaTaper?{tiradaLarga:{estado:'techo_condicional',techo:copy(largaTaper),obligatoria:false}}:{})};
     return prescribirIndividual(r,l,o,wr);
   }
   function crearConsultaComposicion(r,l){
     const w=P.semana(r,l)?.perfilCarga;
-    return (o,cota=null)=>w?(cota?prescribirTaperComposicion(r,l,o,cota,w):prescribirIndividual(r,l,o,w)):null;
+    return (o,cota=null,largaTaper=null)=>w?(cota?prescribirTaperComposicion(r,l,o,cota,w,largaTaper):prescribirIndividual(r,l,o,w)):null;
   }
     // I7: mismos constructores y validador de I4; no fase, semana de plan ni reserva ficticia.
   function prescribirIndependiente(r,o,lim){
@@ -10796,7 +10981,7 @@ const ATLASPRESCRIPCIONALGORITMO=(()=>{
     const r={evidencias:inventario,evaluacion,
       carga:{respuesta:testigo,tiradaLarga:tirada}};
     const w={referencia:ref,tiradaLarga:tirada};
-    const c={modo:o.modalidad,calidad:hard.includes(o.estimulo),cap:lim,fase,rec:reduccion||testigo.advertencia,contexto:{dimension:'consolidacion'}};
+    const c={modo:o.modalidad,calidad:hard.includes(o.estimulo),cap:lim,fase,rec:reduccion||testigo.advertencia,adaptacion:true,contexto:{dimension:'consolidacion'}};
     if(c.calidad&&(c.rec||!testigo.favorable||!['desarrollo','especifica'].includes(fase)))return null;
     const d=c.calidad?calidad(r,w,o,c):rodaje(r,w,o,c);
     return d&&validarDefinicion(d,lim).valida?d:null;
@@ -10931,6 +11116,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
   'use strict';
   const P=ATLASPRESCRIPCION,A=ATLASPRESCRIPCIONALGORITMO,Q=ATLASCARGAPROGRESION,M=ATLASPLANCONFIG,G=ATLASGENERACIONPLAN,V='6.3.5-R44-R54-v1';
   const K=['metros','duracion_s','sesiones','dias'],low=['rodaje_facil','recuperacion','tirada_larga'],hard=['especifico','umbral','tempo','vo2_max','repeticiones_rapidas','cuestas','tirada_especifica'];
+  const esLarga=t=>t==='tirada_larga'||t==='tirada_especifica';
   const cp=x=>x==null?null:JSON.parse(JSON.stringify(x)),obj=x=>x&&typeof x==='object'&&!Array.isArray(x),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const ve=(m=0,t=0,s=0,d=s)=>({metros:m,duracion_s:t,sesiones:s,dias:d}),vec=x=>!!x&&K.every(k=>Number.isFinite(x[k])&&x[k]>=0);
   const op=(a,b,f)=>Object.fromEntries(K.map(k=>[k,f(a[k],b[k])])),add=(a,b)=>op(a,b,(x,y)=>x+y),sub=(a,b)=>op(a,b,(x,y)=>Math.max(0,x-y)),min=(a,b)=>op(a,b,Math.min),le=(a,b)=>vec(a)&&vec(b)&&K.every(k=>a[k]<=b[k]+1e-8),less=(a,b)=>le(a,b)&&(a.metros<b.metros&&a.duracion_s<b.duracion_s);
@@ -10967,8 +11153,14 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
     let ss=cp(z.estrategia.segmentos);
     const seg=(fase,desde,hasta,motivo)=>desde<=hasta?{fase,desde,hasta,dias:daydiff(desde,hasta)+1,estado:fase?'propuesta_condicional':'pendiente',motivo}:null;
     if(s&&f){
-      const pre=seg(f,h.desde,M.sumar(s.inicioDentroHorizonte,-1),'R45 continuidad del testigo inicial sin atribuir adaptación futura');
-      ss=[pre,seg('taper',s.inicioDentroHorizonte,h.hasta,'R45 ventana R22 condicionada al encaje efectivo')].filter(Boolean);
+      const finPrevio=M.sumar(s.inicioDentroHorizonte,-1),n=Math.max(0,daydiff(h.desde,s.inicioDentroHorizonte));
+      const dist=r.inventario.objetivo.distancia_m;
+      const esquema=dist===5000?[0,3,2]:dist===10000?[1,3,3]:dist===21097.5?[2,4,4]:n>=17*7?[5,6,6]:[3,5,5];
+      const pesos=f==='base'?esquema.slice():f==='desarrollo'?[0,esquema[1],esquema[2]]:[0,0,1];
+      if(f==='base'&&pesos[0]===0)pesos[0]=1;
+      const total=pesos.reduce((a,x)=>a+x,0),baseDias=Math.round(n*pesos[0]/total/7)*7,desDias=Math.round(n*pesos[1]/total/7)*7;
+      const bfin=Math.min(n,baseDias),dfin=Math.min(n,bfin+desDias);
+      ss=[seg('base',h.desde,M.sumar(h.desde,bfin-1),'Canon v2: base'),seg('desarrollo',M.sumar(h.desde,bfin),M.sumar(h.desde,dfin-1),'Canon v2: desarrollo'),seg('especifica',M.sumar(h.desde,dfin),finPrevio,'Canon v2: especificidad prospectiva'),seg('taper',s.inicioDentroHorizonte,h.hasta,'Canon v2: puesta a punto')].filter(Boolean);
       z.taper.seleccion={...cp(s),estado:'provisional',requiereValidacionCarga:true};
       z.estrategia.ventanaTaper.seleccionada=s.inicioDentroHorizonte;z.estrategia.faseInicial=ss[0].fase;z.faseInicial=ss[0].fase;
     }else if(f){
@@ -11007,6 +11199,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
         if(x.importancia==='entrenamiento'){
           confirmacion=o.confirmaciones.secundariasEntrenamiento?.find(y=>y?.id===x.id&&y.fecha===x.fecha)??null;
           if(confirmacion&&!query.asociados)d=A.secundariaEntrenamiento(p,w.lunes,query,confirmacion);
+          else d=P.prescribir(p,w.lunes,query).definicion;
         }else d=P.prescribir(p,w.lunes,query).definicion;
       }
       const a=d&&A.validarDefinicion(d).valida?dosis(d):null;
@@ -11016,7 +11209,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
       const estado=x.fecha===r.contexto.fechaLocal?'reconciliar_hoy':d?'definida_condicional':'pendiente';
       if(estado!=='reconciliar_hoy')cons=add(cons,ve(x.metros+extra('distancia_m'),tiempo??0,1));
       if(!d){incierta=true;errores.push('R47_'+estado+':'+x.id);}
-      rs.push({reserva:cp(x),estado,tiempoContable_s:tiempo,exigencia:d?.exigenciaI5==='baja_acreditada'?'baja_acreditada':x.importancia==='entrenamiento'?'pendiente':'potencialmente_exigente',definicion:null});
+      rs.push({reserva:cp(x),estado,tiempoContable_s:tiempo,exigencia:d?.exigenciaI5==='baja_acreditada'?'baja_acreditada':d?'potencialmente_exigente':'pendiente',definicion:null});
       if(d)xs.push({fecha:x.fecha,d,query,confirmacion,reservaId:x.id});
     }
     return {rs,xs,cons,incierta,errores};
@@ -11027,29 +11220,33 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
   const strength=xs=>xs.filter(x=>x.d.tipo==='fuerza');
   function actualIncierta(w){
     if(w.observada.estado!=='parcial')return false;
-    const o=w.observada;return o.inciertas?.length>0||o.coberturaListado!=='completa'||Object.values(o.metricas??{}).some(m=>(m.faltantes??0)>0)||
+    const o=w.observada;return o.inciertas?.length>0||o.coberturaListado!=='completa'&&!o.referencias.length||Object.values(o.metricas??{}).some(m=>(m.faltantes??0)>0)||
       o.referencias.some(x=>!Number.isFinite(x.metros)||!Number.isFinite(x.duracion_s));
   }
   function taperCota(w,prev,p){
     if(!w.taper)return null;
     if(!w.diasOrdinarios.length)return {estado:'solo_reserva_o_sin_oportunidad',cota:ve(),referencia:null,previo:null};
-    const an=w.taper.tramoPrevio,menor=w.taper.referenciaInferior,previo=prev.find(x=>x.lunes===an?.lunes);
-    if(!previo||!menor||!vec(w.margen?.cotaSuperiorAritmetica)||previo.pendiente||previo.reservas.length)return {estado:'pendiente',motivo:'R51_sin_tramo_anterior_y_escalon_comparables'};
-    const ds=w.diasOrdinarios.filter(x=>w.segmentos.some(s=>s.fase==='taper'&&between(x.fecha,s.desde,s.hasta)));
+    const previo=prev.slice().reverse().find(x=>!x.taper&&!x.pendiente&&ordinary(x.xs).length);
+    const lim=w.margen?.cotaSuperiorAritmetica;
+    if(!previo||!vec(lim))return {estado:'pendiente',motivo:'R51_sin_tramo_anterior_comparable'};
+    const ds=w.diasOrdinarios; // Canon v2: conservar las oportunidades anteriores al inicio real del taper.
     if(!ds.length)return {estado:'pendiente',motivo:'R51_sin_oportunidad_taper_comparable'};
-    const dias=ds.map(x=>({dia:M.diaSemana(x.fecha),limite_s:x.limite_s}));
-    if(!dias.every(x=>previo.oportunidades.some(y=>y.dia===x.dia&&y.limite_s===x.limite_s)))return {estado:'pendiente',motivo:'R51_oportunidades_no_equivalentes'};
-    const anterior=tot(ordinary(previo.xs).filter(x=>dias.some(y=>y.dia===M.diaSemana(x.fecha)))).carrera;
-    // Igualar oportunidad civil y límite; cuando sea un subconjunto, aplicar
-    // la misma cota R29 por k días distintos de exposición histórica.
-    const hs=p.carga.preparacion.evidencias.bloques[menor.indice-1]?.carrera.referencias??[],porDia=new Map();
-    for(const a of hs)if(a.metros>0&&a.duracion_s>0){const old=porDia.get(a.fecha)??ve();porDia.set(a.fecha,ve(Math.max(old.metros,a.metros),Math.max(old.duracion_s,a.duracion_s),1));}
-    const k=Math.min(ds.length,menor.vector.dias,anterior.dias,porDia.size),vals=[...porDia.values()];
-    const mag=m=>vals.map(v=>v[m]).sort((a,b)=>b-a).slice(0,k).reduce((a,b)=>a+b,0);
-    const subset=ve(mag('metros'),mag('duracion_s'),k);
-    const cota=min(min(menor.vector,w.margen.cotaSuperiorAritmetica),subset);
-    if(!less(cota,anterior)||cota.dias<1||cota.metros<1000)return {estado:'pendiente',motivo:'R51_escalon_no_inferior_a_dosis_propuesta',previo:anterior,referencia:cp(menor)};
-    return {estado:'reduccion_condicional',cota,previo:anterior,referencia:cp(menor),lunesPrevio:previo.lunes,dias,fechasCompatibles:ds.map(x=>x.fecha),subconjunto:subset,mixta:ds.length!==w.diasOrdinarios.length};
+    const ordinarias=ordinary(previo.xs),anterior=tot(ordinarias).carrera;
+    const menor=ordinarias.slice().sort((a,b)=>a.d.distancia_m-b.d.distancia_m||a.d.tiempo_s-b.d.tiempo_s||a.fecha.localeCompare(b.fecha))[0];
+    const distancia=p.carga.preparacion.generacion.entrada.configuracion.distancia_m;
+    const reduccion=({5000:.4,10000:.45,21097.5:.5,42195:.6})[distancia];
+    const carrera=p.carga.preparacion.generacion.entrada.configuracion.carrera;
+    const semanas=Math.max(1,Math.ceil(daydiff(w.lunes,carrera)/7));
+    const diasTaper=w.segmentos.filter(x=>x.fase==='taper').reduce((n,x)=>n+daydiff(x.desde,x.hasta)+1,0);
+    const factor=1-reduccion/semanas*Math.min(1,diasTaper/7);
+    let cota=min({...anterior,metros:Math.floor(anterior.metros*factor/1000)*1000,duracion_s:Math.ceil(anterior.duracion_s*factor)},lim);
+    const ultima=prev.at(-1),anteriores=ultima?.taper?ordinary(ultima.xs):[];
+    if(anteriores.length){const a=tot(anteriores).carrera;cota=min(cota,{...a,metros:Math.max(0,a.metros-1000)});}
+    cota.dias=Math.min(cota.dias,ds.length,Math.floor(cota.metros/1000));cota.sesiones=Math.min(cota.sesiones,cota.dias);
+    if(cota.dias===0||cota.metros<1000||cota.duracion_s<=0)cota=ve();
+    if(!less(cota,anterior))return {estado:'pendiente',motivo:'R51_reduccion_no_compatible'};
+    return {estado:'reduccion_condicional',cota,previo:anterior,referencia:{fecha:menor.fecha,distancia_m:menor.d.distancia_m,duracion_s:menor.d.tiempo_s},lunesPrevio:previo.lunes,
+      dias:ds.map(x=>({dia:M.diaSemana(x.fecha),limite_s:x.limite_s})),fechasCompatibles:ds.map(x=>x.fecha),subconjunto:null,mixta:ds.length!==w.diasOrdinarios.length};
   }
   function contextoSemana(r,b,w,o,prev){
     const re=reservas(r,b.p,w,o),obs=w.observada.vectorInferior,issues=[...re.errores],conf=w.conflictos.map(x=>x.codigo+':'+(x.metrica??x.id??''));
@@ -11060,13 +11257,23 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
     if(taper?.estado==='reduccion_condicional')cap=taper.cota;
     // Consolidar referencia de partida: no convertir un techo R27 en incremento
     // automático, ni reclamar subida tras una semana recortada.
-    if(cap&&w.techoTotal&&original)cap=min(cap,sub(min(w.techoTotal,original),consumo));
+    if(cap&&w.techoTotal)cap=min(cap,sub(w.techoTotal,consumo));
     if(cap&&taper?.estado==='reduccion_condicional')cap=min(cap,taper.cota);
     const anterior=prev.at(-1),opp=w.diasOrdinarios.map(x=>({dia:M.diaSemana(x.fecha),limite_s:x.limite_s}));
     if(cap&&anterior&&!w.taper&&!anterior.taper&&anterior.cap&&anterior.oportunidades.length&&anterior.xs.length){
       // Continuidad con la semana propuesta anterior; no recuperar huecos.
       const prevOrd=tot(ordinary(anterior.xs)).carrera;
-      if(prevOrd.sesiones&& !anterior.reservas.length)cap=min(cap,prevOrd);
+      if(prevOrd.sesiones&&!anterior.reservas.length&&anterior.dias.length===7&&anterior.dias.every(x=>x.fecha>=r.inventario.horizonte.desde)&&anterior.oportunidades.length===opp.length){
+        if(w.tipoSemana==='descarga')cap=min(cap,{...cap,metros:Math.floor(prevOrd.metros*.8/1000)*1000,duracion_s:Math.ceil(prevOrd.duracion_s*.8)});
+        else if(anterior.tipoSemana==='descarga'){
+          const carga=prev.slice(0,-1).reverse().find(x=>x.tipoSemana!=='descarga'&&!x.taper&&!x.reservas.length&&x.oportunidades.length===opp.length);
+          if(carga){const v=tot(ordinary(carga.xs)).carrera;cap=min(cap,{...cap,metros:v.metros,duracion_s:v.duracion_s});}
+        }else{
+          const paso=w.causas.includes('CANON2_ciclo_2_1')?1.02:1.05;
+          const m=Math.min(Math.round(prevOrd.metros*paso/1000)*1000,Math.floor(prevOrd.metros*1.08/1000)*1000);
+          cap=min(cap,{...cap,metros:Math.max(prevOrd.metros,m),duracion_s:Math.ceil(prevOrd.duracion_s*Math.max(paso,m/prevOrd.metros))});
+        }
+      }
     }
     if(actualIncierta(w)&&w.diasOrdinarios.length)issues.push('R44_observacion_actual_no_acreditada');
     if(w.diasOrdinarios.length&&!cap)issues.push('R46_margen_ordinario_no_acreditado');
@@ -11074,9 +11281,11 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
     const fs=fixed(r,re.rs),local=fs.filter(x=>between(x.fecha,M.sumar(w.lunes,-1),M.sumar(w.lunes,7)));
     for(let i=0;i<local.length;i++)for(let j=i+1;j<local.length;j++)if((local[i].reserva&&local[j].reserva||local[i].reserva!==local[j].reserva&&local[i].fecha!==local[j].fecha)&&daydiff(local[i].fecha,local[j].fecha)<=1&&
       (between(local[i].fecha,w.lunes,M.sumar(w.lunes,6))||between(local[j].fecha,w.lunes,M.sumar(w.lunes,6))))conf.push((local[i].reserva&&local[j].reserva?'R49_reservas_vecinas:':'R49_reserva_observacion_vecinas:')+local[i].id+':'+local[j].id);
-    const prevXs=anterior?.xs??[],priorHard=prevXs.filter(x=>x.d.calidad||x.d.estimulo==='tirada_larga'||x.d.tipo==='fuerza');
-    return {w,re,cap,taper,issues,conf,consumo,opp,fs,priorHard,guarded:re.incierta||issues.length>0||conf.length>0,
-      calidadMax:w.calidad?.maximoOrientativo??0,consulta:A.crearConsultaComposicion(b.p,w.lunes)};
+    const prevXs=anterior?.xs??[],priorHard=prevXs.filter(x=>x.d.calidad||esLarga(x.d.estimulo)||x.d.tipo==='fuerza');
+    const comparables=prev.slice(-4).filter(x=>!x.taper&&x.tipoSemana!=='descarga'&&!x.reservas.length).flatMap(x=>ordinary(x.xs).filter(y=>esLarga(y.d.estimulo)));
+    const largaAnterior=comparables.slice().sort((x,y)=>y.d.distancia_m-x.d.distancia_m)[0]?.d??null;
+    return {w,re,cap,taper,issues,conf,consumo,opp,fs,priorHard,largaAnterior,guarded:re.incierta||issues.length>0||conf.length>0,
+      calidadMax:w.calidad?.maximoOrientativo??0,anteriorOrd:anterior?tot(ordinary(anterior.xs)).carrera:null,consulta:A.crearConsultaComposicion(b.p,w.lunes)};
   }
   function compatibleConjunto(r,c,xs,final=false){
     const w=c.w,ts=tot(xs),ord=tot(ordinary(xs)),fx=strength(xs),res=c.re.rs;
@@ -11087,7 +11296,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
     for(const x of xs){const a=groups.get(x.fecha)??[];a.push(x);groups.set(x.fecha,a);}
     for(const [f,a] of groups){
       const reserva=res.find(x=>x.reserva.fecha===f),lim=reserva?.reserva.limite_s??ds.find(x=>x.fecha===f)?.limite_s;
-      if(!reserva&&!ds.some(x=>x.fecha===f)||reserva&&a.length!==1||!reserva&&lim==null||
+      if(!reserva&&!ds.some(x=>x.fecha===f)||reserva&&a.length!==1||
         lim!=null&&sum(a,x=>dosis(x.d).tiempo_s)>lim)return false;
       if(a.length>1&&(a.length!==2||r.inventario.restricciones.fuerza.dobles!=='permitir_si_necesario'||!a.some(x=>x.d.tipo==='fuerza')||!a.some(x=>['recuperacion','rodaje_facil'].includes(x.d.estimulo))))return false;
     }
@@ -11098,94 +11307,123 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
     if(ordHard.length&&(w.calidad?.margenOrientativo==null||w.recuperacionCondicional.length||count>c.calidadMax||final&&count>max||res.some(x=>x.exigencia!=='baja_acreditada')))return false;
     const inciertasVecinas=r.inventario.observacion.actividades.filter(a=>a.exigencia==='no_clasificada');
     if(ordHard.some(x=>inciertasVecinas.some(y=>daydiff(x.fecha,y.fecha)<=1)||c.fs.some(y=>daydiff(x.fecha,y.fecha)<=1)||c.priorHard.some(y=>daydiff(x.fecha,y.fecha)<=1)||
-      ordHard.some(y=>x!==y&&daydiff(x.fecha,y.fecha)<=1)))return false;
-    const claves=[...xs.filter(x=>x.d.calidad||x.d.estimulo==='tirada_larga'||x.reservaId),...c.priorHard];
+      ordHard.some(y=>x!==y&&daydiff(x.fecha,y.fecha)<=1)||ordinary(xs).some(y=>x!==y&&esLarga(y.d.estimulo)&&daydiff(x.fecha,y.fecha)<=1)))return false;
+    const claves=[...xs.filter(x=>x.d.calidad||esLarga(x.d.estimulo)||x.reservaId),...c.priorHard];
     if(fx.some(x=>claves.some(y=>daydiff(x.fecha,y.fecha)<=1)||c.fs.some(y=>daydiff(x.fecha,y.fecha)<=1)||inciertasVecinas.some(y=>daydiff(x.fecha,y.fecha)<=1)))return false;
-    if(xs.some(x=>(x.d.calidad||x.d.estimulo==='tirada_larga'||x.reservaId)&&c.priorHard.some(y=>y.d.tipo==='fuerza'&&daydiff(x.fecha,y.fecha)<=1)))return false;
+    if(xs.some(x=>(x.d.calidad||esLarga(x.d.estimulo)||x.reservaId)&&c.priorHard.some(y=>y.d.tipo==='fuerza'&&daydiff(x.fecha,y.fecha)<=1)))return false;
     for(const x of fx)if(fx.length+x.d.frecuenciaObservadaSemana>x.d.frecuenciaMaxOrientativa)return false;
     if(ordinary(xs).some(x=>!['rodaje_facil','recuperacion'].includes(x.d.estimulo)&&c.fs.some(y=>x.fecha===M.sumar(y.fecha,1))))return false;
-    if(ordinary(xs).some(x=>x.d.estimulo==='tirada_larga'&&c.fs.some(y=>daydiff(x.fecha,y.fecha)<=1)))return false;
+    if(ordinary(xs).some(x=>esLarga(x.d.estimulo)&&[...c.fs,...c.priorHard.filter(y=>y.d.calidad||esLarga(y.d.estimulo))].some(y=>daydiff(x.fecha,y.fecha)<=1)))return false;
     if(final&&fx.some(f=>groups.get(f.fecha).length>1&&ds.some(d=>d.fecha!==f.fecha&&!groups.has(d.fecha)&&
-      d.limite_s!=null&&d.limite_s>=f.d.tiempo_s&&!claves.some(y=>daydiff(d.fecha,y.fecha)<=1)&&
+      (d.limite_s==null||d.limite_s>=f.d.tiempo_s)&&!claves.some(y=>daydiff(d.fecha,y.fecha)<=1)&&
       !c.fs.some(y=>daydiff(d.fecha,y.fecha)<=1)&&!inciertasVecinas.some(y=>daydiff(d.fecha,y.fecha)<=1))))return false;
     if(final&&ord.carrera.sesiones&&ord.baja_s<=ord.exigente_s+ord.sinClasificar_s)return false;
     return true;
   }
   function query(r,b,c,o,xs,fecha,estimulo,cache){
     const d0=c.w.diasOrdinarios.find(x=>x.fecha===fecha),remaining=sub(c.cap,tot(ordinary(xs)).carrera);
-    if(!d0||d0.limite_s==null||c.taper?.estado==='reduccion_condicional'&&!c.taper.fechasCompatibles.includes(fecha)||estimulo!=='fuerza'&&(remaining.dias<1||remaining.sesiones<1))return null;
-    const t=d0.limite_s-sum(xs.filter(x=>x.fecha===fecha),x=>x.d.tiempo_s);
+    if(!d0||c.taper?.estado==='reduccion_condicional'&&!c.taper.fechasCompatibles.includes(fecha)||estimulo!=='fuerza'&&(remaining.dias<1||remaining.sesiones<1))return null;
+    const t=d0.limite_s==null?remaining.duracion_s:d0.limite_s-sum(xs.filter(x=>x.fecha===fecha),x=>x.d.tiempo_s);
     const q={estimulo,fecha,limites:{metros:remaining.metros,duracion_s:Math.min(t,estimulo==='fuerza'?c.cap.duracion_s:remaining.duracion_s)}};
+    if(['rodaje_facil','recuperacion','aerobico_sostenido'].includes(estimulo)&&remaining.dias>1){
+      q.limites.metros=Math.min(q.limites.metros,Math.ceil(remaining.metros/remaining.dias/1000)*1000);
+      q.limites.duracion_s=Math.min(q.limites.duracion_s,Math.ceil(remaining.duracion_s/remaining.dias));
+    }
     if(q.limites.duracion_s<=0)return null;
+    if(esLarga(estimulo)&&c.largaAnterior){
+      const a=c.largaAnterior,m=a.distancia_m;
+      const limite=estimulo==='tirada_especifica'?m:c.w.tipoSemana==='descarga'?Math.floor(m*.8/1000)*1000:m+Math.min(2000,Math.floor(m*.1/1000)*1000);
+      q.limites.metros=Math.min(q.limites.metros,limite);
+      q.limites.duracion_s=Math.min(q.limites.duracion_s,Math.ceil(a.tiempo_s*limite/m));
+    }
+    if(estimulo==='tirada_larga'&&r.inventario.objetivo.distancia_m===42195&&r.inventario.objetivo.objetivo?.tipo==='finalizar')q.dominioIntensidad='esfuerzo';
     if(estimulo==='fuerza')q.movimientos=o.movimientos;
     if(hard.includes(estimulo)){if(o.formato)q.formato=o.formato;if(o.aceleraciones!==null)q.aceleraciones=o.aceleraciones;
       // Finalidad expresa del estímulo; I4 sigue exigiendo exposición particular.
       q.finalidad='Conservar exposición familiar compatible con la fase y preparar la prueba';}
     if(Object.keys(o.confirmaciones).length)q.confirmaciones=o.confirmaciones;
     const k=canon(q);if(cache.has(k))return cache.get(k);
-    const x=c.consulta(q,c.taper?.estado==='reduccion_condicional'?c.cap:null);
-    const d=x?.definicion,ret=d&&A.validarDefinicion(d).valida&&dosis(d)?{fecha,d,query:q,reservaId:null}:null;
+    let largaTaper=null;
+    if(estimulo==='tirada_larga'&&c.taper?.estado==='reduccion_condicional'&&c.largaAnterior){
+      const a=c.largaAnterior,m=Math.floor(a.distancia_m*c.cap.metros/c.taper.previo.metros/1000)*1000;
+      if(m<1000||daydiff(fecha,r.inventario.objetivo.carrera)<=7)return null;
+      largaTaper={metros:m,duracion_s:Math.ceil(a.tiempo_s*m/a.distancia_m)};
+      q.limites.metros=Math.min(q.limites.metros,m);q.limites.duracion_s=Math.min(q.limites.duracion_s,largaTaper.duracion_s);
+    }
+    const x=c.consulta(q,c.taper?.estado==='reduccion_condicional'?c.cap:null, largaTaper);
+    const d=x?.definicion,ret=d&&(!esLarga(estimulo)||estimulo!=='tirada_especifica'||c.largaAnterior&&d.distancia_m===c.largaAnterior.distancia_m)&&A.validarDefinicion(d).valida&&dosis(d)?{fecha,d,query:q,reservaId:null}:null;
     cache.set(k,ret);return ret;
   }
   function elegir(r,b,c,o){
     const base=c.re.xs;if(c.guarded||!c.cap||!c.w.diasOrdinarios.length)return {xs:base,agotado:false,omitidas:['R48_sin_margen_o_condicion_esencial']};
     const w=c.w,ref=b.p.carga.referenciaInicial.techo,cache=new Map(),pref=r.inventario.restricciones.preferencias;
-    const ordered=(t)=>w.diasOrdinarios.slice().sort((a,b)=>Number(M.diaSemana(b.fecha)===(t==='tirada_larga'?pref.tiradaLarga:t==='fuerza'?pref.fuerza:null))-Number(M.diaSemana(a.fecha)===(t==='tirada_larga'?pref.tiradaLarga:t==='fuerza'?pref.fuerza:null))||a.fecha.localeCompare(b.fecha));
-    const objetivos=['tirada_larga','calidad','fuerza',...Array.from({length:Math.min(7,c.cap.dias)},()=> 'rodaje')],goal=Math.min(c.cap.dias,ref?.dias??0);
-    const choices=['especifico','umbral','tempo','vo2_max','repeticiones_rapidas','cuestas','tirada_especifica'];
-    let visits=0,agotado=false,best=base,bestScore=null,allowDouble=false;
-    const score=xs=>{const ord=tot(ordinary(xs)),n=ordinary(xs).length,f= strength(xs).length,
-      tl=xs.some(x=>x.d.estimulo==='tirada_larga'),quality=ordinary(xs).some(x=>x.d.calidad),doubles=xs.length-new Set(xs.map(x=>x.fecha)).size;
-      return [Number(tl),Number(quality),Number(f>0),Math.min(n,goal),-doubles,-ord.exigente_s,
-        Number(xs.some(x=>x.d.estimulo==='tirada_larga'&&M.diaSemana(x.fecha)===pref.tiradaLarga)),Number(xs.some(x=>x.d.tipo==='fuerza'&&M.diaSemana(x.fecha)===pref.fuerza)),-ord.carrera.metros,-ord.carrera.duracion_s];};
-    const better=(a,b)=>!b||a.some((x,i)=>x>b[i]&&a.slice(0,i).every((v,j)=>v===b[j]));
-    function dfs(i,xs){
-      if(++visits>o.maxAlternativas){agotado=true;return;}
-      if(compatibleConjunto(r,c,xs,true)){const s=score(xs);if(better(s,bestScore)){best=xs;bestScore=s;}}
-      if(i>=objetivos.length||agotado)return;
-      const t=objetivos[i],num=ordinary(xs).length;if(t==='rodaje'&&num>=goal)return;
-      // No ordenar por km. Explorar fechas canónicas y deshacer antes de omitir finalidad.
-      if(t!=='fuerza'||r.inventario.restricciones.fuerza.habilitada&&o.movimientos.length){
-        for(const day of ordered(t)){
-          const existing=xs.filter(x=>x.fecha===day.fecha);
-          if(existing.some(x=>x.reservaId)||existing.length&&!(allowDouble&&existing.length===1&&t==='rodaje'&&existing[0].d.tipo==='fuerza'))continue;
-          if(c.taper?.estado==='reduccion_condicional'&&!c.taper.fechasCompatibles.includes(day.fecha))continue;
-          if(t==='rodaje'&&xs.some(x=>x.pasoSeleccion==='rodaje'&&x.fecha>=day.fecha))continue;
-          const types=t==='calidad'?choices:t==='rodaje'?(c.fs.some(y=>day.fecha===M.sumar(y.fecha,1))?['recuperacion','rodaje_facil']:['rodaje_facil','recuperacion','aerobico_sostenido']):[t];
-          if(t==='calidad'&&(w.recuperacionCondicional.length||c.taper||!w.calidad?.margenOrientativo||c.re.rs.some(x=>x.exigencia!=='baja_acreditada')))continue;
-          if(c.taper&&t!=='rodaje')continue;
-          if(t==='fuerza'&&c.taper)continue;
-          const vistos=new Set();
-          for(const typ of types){
-            if(existing.length&&!['recuperacion','rodaje_facil'].includes(typ))continue;
-            const x=query(r,b,c,o,xs,day.fecha,typ,cache);
-            if(x&&compatibleConjunto(r,c,[...xs,x])){
-              const d=dosis(x.d),key=canon({d,formato:x.d.formatoDetalle??null,finalidad:typ==='especifico'?'especifico':t});
-              if(vistos.has(key))continue;vistos.add(key);dfs(i+1,[...xs,{...x,pasoSeleccion:t}]);if(agotado)return;
-            }
-          }
+    const available=w.diasOrdinarios.map(x=>M.diaSemana(x.fecha));
+    const alt=available.includes(0)&&available.includes(2)&&available.includes(4)&&!available.includes(5)&&!available.includes(6);
+    const patrones={3:alt?[0,2,4]:[1,3,6],4:[0,2,4,6],5:[0,1,3,4,6],6:[0,1,2,3,4,6]};
+    const patron=patrones[c.cap.dias]??available;
+    const tlDia=pref.tiradaLarga??(available.includes(6)?6:available.includes(5)?5:patron.at(-1));
+    const qDia=c.cap.dias===3?(alt?2:3):c.cap.dias===4?2:1;
+    const ordered=(t)=>{const prior=t==='tirada_larga'?[tlDia,...[6,5,4]]:t==='calidad'?[qDia,2,3,1]:t==='fuerza'?[pref.fuerza]:patron;
+      const rank=x=>{const i=prior.indexOf(M.diaSemana(x.fecha));return i<0?99:i;};return w.diasOrdinarios.slice().sort((a,b)=>rank(a)-rank(b)||a.fecha.localeCompare(b.fecha));};
+    const goal=c.cap.dias,dist=r.inventario.objetivo.distancia_m;
+    const prioridades=dist===5000?['vo2_max','repeticiones_rapidas','umbral','tempo']:dist===10000?['umbral','vo2_max','tempo']:['umbral','tempo','vo2_max'];
+    const choices=w.fase==='especifica'?['especifico',...prioridades]:w.fase==='desarrollo'?[...prioridades,'especifico','cuestas']:prioridades;
+    if(dist<=10000&&w.fase!=='especifica'&&w.numero%2===0&&choices.includes('vo2_max')){choices.splice(choices.indexOf('vo2_max'),1);choices.unshift('vo2_max');}
+    if(w.fase==='especifica'&&w.numero%3===0&&choices.includes('umbral')){choices.splice(choices.indexOf('umbral'),1);choices.unshift('umbral');}
+    if(w.fase==='desarrollo'&&w.numero%2===0&&r.inventario.objetivo.objetivo?.tipo==='marca'){choices.splice(choices.indexOf('especifico'),1);choices.unshift('especifico');}
+    let best=base.slice();
+    function colocar(t,tipos){
+      for(const day of ordered(t)){
+        if(best.some(x=>x.fecha===day.fecha))continue;
+        if(t==='calidad'&&[...best.filter(x=>x.d.calidad||esLarga(x.d.estimulo)),...c.priorHard,...c.fs].some(x=>daydiff(x.fecha,day.fecha)<=1))continue;
+        for(const typ of tipos){
+          const x=query(r,b,c,o,best,day.fecha,typ,cache);
+          if(x&&compatibleConjunto(r,c,[...best,x],true)){best.push(x);return true;}
         }
       }
-      dfs(i+1,xs);
+      return false;
     }
-    dfs(0,base);
-    // Sólo ensayar doble tras comprobar reparto separado y si faltó una
-    // exposición ya respaldada; la puntuación prioriza menos dobles.
-    if(!agotado&&r.inventario.restricciones.fuerza.dobles==='permitir_si_necesario'&&o.movimientos.length&&
-      (!strength(best).length||ordinary(best).length<goal)){allowDouble=true;dfs(0,base);}
+    if(!c.taper){
+      const largaCalidad=dist>=21097.5&&['desarrollo','especifica'].includes(w.fase)&&w.numero%2===0&&c.largaAnterior&&!['descarga','recuperacion'].includes(w.tipoSemana)&&!w.recuperacionCondicional.length&&w.calidad?.margenOrientativo&&!c.re.rs.some(x=>x.exigencia!=='baja_acreditada');
+      if(!(largaCalidad&&colocar('tirada_larga',['tirada_especifica'])))colocar('tirada_larga',['tirada_larga']);
+      if(!best.some(x=>x.d.calidad)&&!['descarga','recuperacion'].includes(w.tipoSemana)&&!w.recuperacionCondicional.length&&w.calidad?.margenOrientativo&&!c.re.rs.some(x=>x.exigencia!=='baja_acreditada'))colocar('calidad',choices);
+      if(r.inventario.restricciones.fuerza.habilitada&&o.movimientos.length)colocar('fuerza',['fuerza']);
+    }
+    if(c.taper?.estado==='reduccion_condicional'&&goal>=2&&c.largaAnterior&&daydiff(w.lunes,r.inventario.objetivo.carrera)>7)colocar('tirada_larga',['tirada_larga']);
+    if(c.taper?.estado==='reduccion_condicional'&&goal>=2&&!w.recuperacionCondicional.length&&w.calidad?.margenOrientativo&&!c.re.rs.some(x=>x.exigencia!=='baja_acreditada')){
+      const familiares=c.priorHard.filter(x=>x.d.calidad).map(x=>x.d.estimulo);
+      if(familiares.length)colocar('calidad',unique(familiares));
+    }
+    while(ordinary(best).length<goal&&colocar('rodaje',['rodaje_facil','recuperacion','aerobico_sostenido'])){}
+    if(!c.taper&&r.inventario.restricciones.fuerza.dobles==='permitir_si_necesario'&&ordinary(best).length<goal){
+      // Si la fuerza ya ocupa la única oportunidad restante, completar la carrera fácil sólo con opt-in y validación conjunta.
+      for(const f of strength(best)){
+        if(ordinary(best).length>=goal||best.some(x=>x.fecha===f.fecha&&x!==f))continue;
+        const x=query(r,b,c,o,best,f.fecha,'rodaje_facil',cache);
+        if(x&&compatibleConjunto(r,c,[...best,x],true))best.push(x);
+      }
+    }
+    if(!c.taper&&r.inventario.restricciones.fuerza.habilitada&&r.inventario.restricciones.fuerza.dobles==='permitir_si_necesario'&&o.movimientos.length&&!strength(best).length){
+      for(const day of ordered('fuerza')){
+        const existing=best.filter(x=>x.fecha===day.fecha);
+        if(existing.length!==1||!['recuperacion','rodaje_facil'].includes(existing[0].d.estimulo))continue;
+        const x=query(r,b,c,o,best,day.fecha,'fuerza',cache);
+        if(x&&compatibleConjunto(r,c,[...best,x],true)){best.push(x);break;}
+      }
+    }
+    const agotado=false;
     // Fase específica requiere exposición pertinente, pero no cuota de dureza.
-    return {xs:best,agotado,omitidas:[...(!best.some(x=>x.d.estimulo==='tirada_larga')?['R48_tirada_no_acreditada_o_no_compatible']:[]),
+    return {xs:best,agotado,omitidas:[...(!best.some(x=>esLarga(x.d.estimulo))?['R48_tirada_no_acreditada_o_no_compatible']:[]),
       ...(!ordinary(best).some(x=>x.d.calidad)?['R48_calidad_no_acreditada_o_proteccion']:[]),
       ...(r.inventario.restricciones.fuerza.habilitada&&!strength(best).length?['R50_fuerza_no_acreditada_o_no_compatible']:[]),
-      ...(best.some(x=>x.d.estimulo==='tirada_larga'&&pref.tiradaLarga!==null&&M.diaSemana(x.fecha)!==pref.tiradaLarga)?['R50_preferencia_tirada_no_prioritaria']:[]),
+      ...(best.some(x=>esLarga(x.d.estimulo)&&pref.tiradaLarga!==null&&M.diaSemana(x.fecha)!==pref.tiradaLarga)?['R50_preferencia_tirada_no_prioritaria']:[]),
       ...(strength(best).some(x=>pref.fuerza!==null&&M.diaSemana(x.fecha)!==pref.fuerza)?['R50_preferencia_fuerza_no_prioritaria']:[])]};
   }
   function cierre(r,c,xs,agotado,omitidas){
     const w=c.w,ord=tot(ordinary(xs)),t=tot(xs),issues=[...c.issues],conf=[...c.conf];
     if(agotado)issues.push('R54_busqueda_acotada_continuable');
     if(w.diasOrdinarios.length&&(!ord.carrera.sesiones&&!c.re.xs.length)&&c.cap?.dias!==0&&!c.guarded)issues.push('R48_sin_dosis_ordinaria_acreditada');
-    if(w.diasOrdinarios.some(x=>x.limite_s==null)&&!ordinary(xs).length&&!c.re.xs.length)issues.push('R46_tiempo_diario_no_acreditado');
-    if(w.taper&&c.taper?.estado==='reduccion_condicional'&&(!ord.carrera.sesiones||!less(ord.carrera,c.taper.previo)))issues.push('R51_reduccion_efectiva_no_acreditada');
+    if(w.taper&&c.taper?.estado==='reduccion_condicional'&&!less(ord.carrera,c.taper.previo))issues.push('R51_reduccion_efectiva_no_acreditada');
     if(!compatibleConjunto(r,c,xs,true))conf.push('R53_conjunto_incompatible');
     const efectivo=w.observada.vectorInferior.dias+c.re.rs.filter(x=>x.estado!=='reconciliar_hoy').length+ord.carrera.dias,
       exigencias=unique([...c.re.rs.filter(x=>x.exigencia!=='baja_acreditada').map(x=>x.reserva.fecha),...(w.calidad?.reservas.filter(x=>x.referencias.some(y=>y.origen==='competicion_observada')).map(x=>x.fecha)??[]),...ordinary(xs).filter(x=>x.d.calidad).map(x=>x.fecha)]).length;
@@ -11203,7 +11441,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
         motivo:estado==='pendiente'?'Carencias esenciales de la composición semanal.':estado==='reserva_pendiente'?'Reserva oficial intacta, sin definición compatible.':null});
     }
     const tip=pendiente||!ord.carrera.sesiones?null:c.taper?.estado==='reduccion_condicional'?'puesta_a_punto':
-      ['descarga','recuperacion'].includes(w.tipoSemana)?w.tipoSemana:'consolidacion';
+      ['descarga','recuperacion','reentrada'].includes(w.tipoSemana)?w.tipoSemana:w.dimension&&w.tipoSemana==='progresion'&&c.anteriorOrd&&ord.carrera.metros>c.anteriorOrd.metros&&ord.carrera.duracion_s>=c.anteriorOrd.duracion_s?'progresion':'consolidacion';
     return {lunes:w.lunes,numero:w.numero,fase:w.fase,segmentos:cp(w.segmentos),tipoSemana:tip,estado:conf.length?'bloqueado':issues.length?'parcial':'propuesta_para_revision',
       pendiente,xs,cap:cp(c.cap),oportunidades:cp(c.opp),taper:cp(c.taper),reservas:cp(c.re.rs),observada:cp(w.observada),
       ledger:{techoTotal:cp(w.techoTotal),techoOrdinarioI3:cp(w.techoOrdinario),cotaOrdinaria:cp(c.cap),consumoObservadoInferior:cp(w.observada.vectorInferior),
@@ -11213,6 +11451,13 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
         baja_s:t.baja_s,exigente_s:t.exigente_s,sinClasificar_s:t.sinClasificar_s,pausa_s:t.pausa_s,separacion:'Dos días civiles son orientación, no prueba de 48 horas ni recuperación.'},
       dias:days,subtotales:{...t,diasDescanso:days.filter(d=>d.descanso).length,diasPendientes:days.filter(d=>['pendiente','reserva_pendiente'].includes(d.estado)).length},totalesPlanificados:pendiente?null:{...t,diasDescanso:days.filter(d=>d.descanso).length,diasPendientes:0},carencias:unique(issues),conflictos:unique(conf),omisiones:unique(omitidas),
       condiciones:unique([...w.condiciones,...(w.dimension?['R51_consolidar_sin_aplicar_paso_R27_a_adaptacion_no_medida']:[]),...(c.taper?.mixta?['R51_semana_mixta_dosis_solo_en_tramo_taper_comparable']:[]),'R49_respuesta_futura_no_acreditada','R54_consultiva_no_aplicable'])};
+  }
+  function orientacion(r,car,conf){
+    const xs=['Propuesta local; no plan efectivo, ni aceptación, ni publicación.','No se acredita respuesta futura, 48 h reales ni recuperación por fecha.'];
+    if(car.includes('R46_margen_ordinario_no_acreditado'))xs.push('Falta una referencia reciente de carga utilizable. Sincroniza las actividades recientes o registra una base de entrenamiento antes de generar otro plan.');
+    if(car.some(x=>x.startsWith('R47_pendiente:'+r.inventario.objetivo.id)))xs.push('No se puede justificar todavía la preparación o el encaje de la carrera principal. Revisa la fecha y el objetivo: ampliar el plazo, elegir una distancia menor o aportar una referencia deportiva reciente.');
+    if(conf.length)xs.push('Hay restricciones incompatibles. Revisa las fechas de las carreras, la disponibilidad y los límites diarios; no se modificará ninguna reserva automáticamente.');
+    return xs;
   }
   function construir(r,o,s,id,previas=[]){
     const b=rama(r,s),h=r.inventario.horizonte,ws=previas.slice(),defs=new Map(),res=[];
@@ -11236,7 +11481,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
       const rs=rest.reservas.map(x=>({...x,definicion:dias.flatMap(y=>y.ocurrencias).find(y=>y.reservaId===x.reserva.id)?.definicionId??null}));
       res.push(...rs);
       return {...rest,reservas:rs,dias,
-        referenciaPrincipal:dias.flatMap(x=>x.ocurrencias).find(x=>x.reservaId===r.inventario.objetivo.id)?.id??dias.flatMap(x=>x.ocurrencias).find(x=>x.estimulo==='tirada_larga')?.id??null};
+        referenciaPrincipal:dias.flatMap(x=>x.ocurrencias).find(x=>x.reservaId===r.inventario.objetivo.id)?.id??dias.flatMap(x=>x.ocurrencias).find(x=>esLarga(x.estimulo))?.id??null};
     });
     const next=ws.length<h.semanas?M.sumar(ws.at(-1).lunes,7):null;
     const all=ws.flatMap(w=>w.xs),subtotal={...tot(all),diasDescanso:sum(ws,w=>w.subtotales.diasDescanso),diasPendientes:sum(ws,w=>w.subtotales.diasPendientes)},car=ws.flatMap(w=>w.carencias),conf=ws.flatMap(w=>w.conflictos),restantes=r.inventario.competiciones.filter(x=>!res.some(y=>y.reserva.id===x.id)).map(cp);
@@ -11246,7 +11491,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
       estrategia:{seleccionTaper:cp(s),checkpoint:cp(b.original),motivo:b.razon,reinicioFuturoAcreditado:false},semanas:sem,definiciones:[...defs].map(([id,definicion])=>({id,definicion})),reservas:res,
       reservasFueraDelLote:restantes,observadas:r.inventario.observacion.actividades.filter(x=>x.enSemanaActual).map(cp),subtotales:subtotal,
       totalesPlanificados:estado==='propuesta_para_revision'?subtotal:null,continuacion:next||car.includes('R54_busqueda_acotada_continuable')?{siguienteLunes:next,semanasProcesadas:ws.length,busquedaPendiente:car.includes('R54_busqueda_acotada_continuable'),metodo:car.includes('R54_busqueda_acotada_continuable')?'reintentar_busqueda_acotada':'continuar_desde_cursor_verificado'}:null,
-      carencias:unique([...car,...(next?['R54_horizonte_pendiente']:[])]),conflictos:unique(conf),condiciones:['Propuesta local; no plan efectivo, ni aceptación, ni publicación.','No se acredita respuesta futura, 48 h reales ni recuperación por fecha.']};
+      carencias:unique([...car,...(next?['R54_horizonte_pendiente']:[])]),conflictos:unique(conf),condiciones:orientacion(r,car,conf)};
     return out;
   }
   // Segunda pasada: reconstruye los límites y reservas desde la entrada,
@@ -11294,7 +11539,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
           const {ocurrencias,...other}=yday;
           if(!eq(other,rest)||!eq(ocurrencias.map(x=>x.definicionId),items.map(x=>'def-'+hash(x.d))))bad('R53_dia_o_descanso:'+d.fecha);
         }
-        const rp=y.dias.flatMap(d=>d.ocurrencias).find(x=>x.reservaId===r.inventario.objetivo.id)?.id??y.dias.flatMap(d=>d.ocurrencias).find(x=>x.estimulo==='tirada_larga')?.id??null;
+        const rp=y.dias.flatMap(d=>d.ocurrencias).find(x=>x.reservaId===r.inventario.objetivo.id)?.id??y.dias.flatMap(d=>d.ocurrencias).find(x=>esLarga(x.estimulo))?.id??null;
         if(y.referenciaPrincipal!==rp)bad('R53_referencia_principal');
         prev.push(z);l=M.sumar(l,7);
       }
@@ -11302,7 +11547,7 @@ const ATLASGENERACIONPLANALGORITMO=(()=>{
       const next=l<=h.ultimaSemana?l:null,car=prev.flatMap(w=>w.carencias),conf=prev.flatMap(w=>w.conflictos),all=prev.flatMap(w=>w.xs),subtotal={...tot(all),diasDescanso:sum(prev,w=>w.subtotales.diasDescanso),diasPendientes:sum(prev,w=>w.subtotales.diasPendientes)},
         sinCompletar=!!next||car.length>0||b.ss.some(x=>!x.fase),estado=conf.length?'bloqueado':sinCompletar?(all.length?'parcial':'pendiente'):'propuesta_para_revision';
       if(!eq(g.subtotales,subtotal)||!eq(g.totalesPlanificados,estado==='propuesta_para_revision'?subtotal:null)||g.estado!==estado||
-        !eq(g.carencias,unique([...car,...(next?['R54_horizonte_pendiente']:[])]))||!eq(g.conflictos,unique(conf)))bad('R53_totales_estado');
+        !eq(g.carencias,unique([...car,...(next?['R54_horizonte_pendiente']:[])]))||!eq(g.conflictos,unique(conf))||!eq(g.condiciones,orientacion(r,car,conf)))bad('R53_totales_estado');
       const cont=next||car.includes('R54_busqueda_acotada_continuable')?{siguienteLunes:next,semanasProcesadas:prev.length,busquedaPendiente:car.includes('R54_busqueda_acotada_continuable'),metodo:car.includes('R54_busqueda_acotada_continuable')?'reintentar_busqueda_acotada':'continuar_desde_cursor_verificado'}:null;
       if(!eq(g.continuacion,cont)||!eq(g.reservasFueraDelLote,r.inventario.competiciones.filter(x=>!rsAll.some(y=>y.reserva.id===x.id))))bad('R53_continuacion');
       return {valida:errs.length===0,completa:errs.length===0&&estado==='propuesta_para_revision',errores:unique(errs),semanasVerificadas:prev.length,ocurrenciasVerificadas:ids.size,estado,...(interno&&errs.length===0?{previas:prev,seleccion:s}: {})};
@@ -11450,7 +11695,7 @@ const ATLASPLANINTEGRACION=(()=>{
     const ks=['revision','efectivaDesde','modificadoEn','nombre','inicio','carrera','distancia_m','objetivo','disponibilidad','preferencias','fuerza','secundarias','excepciones','confirmaciones'];
     if(!M.configValida(c)||c.id!==actual.id||!h||!ks.every(k=>eq(h[k],c[k])))throw corrupto();
   };
-  const modosAplicables={restriccion:['mover','retirar'],reduccion:['sustituir'],volumen:['progresar_volumen']};
+  const modosAplicables={restriccion:['mover','retirar'],reduccion:['sustituir','reducir','retirar'],volumen:['progresar_volumen']};
   function material(a){return {modo:a.modo,cambios:a.cambios.map(x=>({accion:x.accion,id:x.id,antes:x.antes,despues:x.despues})).sort((x,y)=>x.id.localeCompare(y.id))};}
   function permitido(a){return !!(a&&Object.hasOwn(modosAplicables,a.modo)&&a.validacion?.valida===true&&a.validacion.independiente===true&&a.aplicable===false&&a.aplicada===false&&Array.isArray(a.cambios)&&a.cambios.length>0&&a.cambios.every(x=>modosAplicables[a.modo].includes(x.accion)&&x.antes));}
   function repeticion(h,a){return h.some(d=>eq(d.material,material(a)))||a.modo==='volumen'&&h.some(d=>d.accion==='aceptar'&&d.material.modo==='volumen');}
@@ -11571,7 +11816,17 @@ const ATLASPLANINTEGRACION=(()=>{
   async function generar(c,{maxSemanas=4,vigente=null,opciones={}}={}){
     comprobarCancelacion(vigente);const {s}=await lectura(c);comprobarCancelacion(vigente);
     const r=G.prepararInstantanea(s);prioridad();
-    const g=G.generar(r,{...cp(opciones),maxSemanas});comprobarCancelacion(vigente);
+    let g=G.generar(r,{...cp(opciones),maxSemanas});comprobarCancelacion(vigente);
+    while(g.continuacion?.siguienteLunes&&!g.continuacion.busquedaPendiente){
+      const anterior=g.semanas.length;
+      await new Promise(resolve=>setTimeout(resolve,0));
+      comprobarCancelacion(vigente);prioridad();
+      if(!mismoDia(s.contexto,contexto()))throw obsoleto();
+      if(s.contexto.revision!==ATLASDB.firmaLectura()){const fresca=await lectura(c);comparar(s,fresca.s);}
+      g=G.continuar(r,g,{maxSemanas});
+      comprobarCancelacion(vigente);
+      if(g.semanas.length<=anterior)break;
+    }
     if(!mismoDia(s.contexto,contexto()))throw obsoleto();
     return publicar(s,r,g);
   }
@@ -11754,25 +12009,24 @@ const ATLASVISTAPLANLOCAL=(()=>{
     mostrar('descartar',!operacion&&!!handle);
     mostrar('cancelar',!!operacion&&!aceptarEnCurso());
     el('ent-nota').textContent=mensaje||(
-      handle?(stale?'Propuesta no vigente. Descarta y genera otra.':g.estado==='propuesta_para_revision'?'Propuesta completa · revisa antes de aceptar.':'Propuesta no incorporable · '+etiqueta(g.estado)):
-      estado?.estado==='revision_pendiente'?'Revisión pendiente: configuración modificada; las prescripciones futuras anteriores no son vigentes.':
-      estado?.estado==='efectivo'?'Plan efectivo local · no publicado.':
-      estado?.estado==='sin_efectivo'?'Pendiente de generar.':'Consulta local pendiente.');
-    const det=el('ent-diagnostico');det.replaceChildren();
-    const p=estado?.original?.propuesta??g;
-    if(p){
-      const aceptado=!!estado?.efectivo;
-      det.append(nodo('strong',null,aceptado?'Plan efectivo local · revisión '+estado.efectivo.revision:'Propuesta de plan'));
-      const c=estado?.original?.configuracion??cfg,h=p.horizonte;
-      det.append(nodo('p','atlas-plan-form__nota',c.nombre+' · '+km(c.distancia_m/1000)+' · '+(c.objetivo.tipo==='marca'?M.mostrarTiempo(c.objetivo.segundos):'Finalizar')+(h?' · '+fecha(h.desde)+' – '+fecha(h.hasta):'')));
-      if(h)det.append(nodo('p','atlas-plan-form__nota',p.semanas.length+' / '+h.semanas+' semanas'+(p.continuacion?' · Continuación pendiente':'')));
-      if(p.fases?.length){const ul=nodo('ul','atlas-plan-local__lista');for(const f of p.fases)ul.append(nodo('li',null,etiqueta(f.fase)+' · '+fecha(f.desde)+' – '+fecha(f.hasta)+(f.motivo?' · '+f.motivo:'')));det.append(ul);}
-      const motivos=[p.estrategia?.motivo,...(p.carencias??[]),...(p.conflictos??[]),...(p.validacion?.errores??[])].filter(Boolean);
-      if(!aceptado&&p.estado!=='propuesta_para_revision'&&p.codigo)motivos.push(p.codigo);
-      if(motivos.length)det.append(nodo('p','atlas-plan-form__nota',[...new Set(motivos)].map(etiqueta).join(' · ')));
-      const reservas=[...(p.reservas??[]).filter(r=>r.estado!=='definida_condicional').map(r=>r.reserva),...(p.reservasFueraDelLote??[])];
-      if(reservas.length)det.append(nodo('p','atlas-plan-form__nota','Reservas por resolver: '+reservas.map(r=>r.nombre+' ('+fecha(r.fecha)+')').join(' · ')+'. No se incluyen como sesiones.'));
-      if(p.condiciones?.length)det.append(nodo('p','atlas-plan-form__nota',aceptado?'Estimaciones de la generación original; no acreditan ejecución, recuperación ni publicación.':p.condiciones.join(' ')));
+      handle?(stale?'Los datos han cambiado. Genera otra propuesta.':I.aceptable(handle)?'Plan completo. Revisa los entrenamientos antes de guardarlo.':'No se ha podido completar el plan.'):
+      estado?.estado==='revision_pendiente'?'Has modificado el plan. Los entrenamientos anteriores requieren revisión.':
+      estado?.estado==='efectivo'?'Guardado · pendiente de publicación':
+      estado?.estado==='sin_efectivo'?'':'');
+    const det=el('ent-diagnostico'),p=estado?.original?.propuesta??g;
+    det.replaceChildren();
+    if(handle&&!I.aceptable(handle)&&!stale){
+      const h=p?.horizonte,pend=p?.semanas?.filter(w=>!w.totalesPlanificados).length??0;
+      if(h)det.append(nodo('p','atlas-plan-form__nota',pend?pend+' semanas pendientes de completar.':'Revisa la disponibilidad y los datos de entrenamiento.'));
+      const reservas=[...(p?.reservas??[]).filter(r=>r.estado!=='definida_condicional').map(r=>r.reserva),...(p?.reservasFueraDelLote??[])];
+      if(reservas.length)det.append(nodo('p','atlas-plan-form__nota','Carreras pendientes: '+reservas.map(r=>r.nombre+' ('+fecha(r.fecha)+')').join(' · ')));
+      const motivos=[p?.estrategia?.motivo,...(p?.carencias??[]),...(p?.conflictos??[]),...(p?.validacion?.errores??[]),p?.codigo].filter(Boolean);
+      if(motivos.length){const cod=motivos.join(' '),avisos=[];
+        if(/R46_margen|R48_sin_dosis|R44_observacion/.test(cod))avisos.push('No hay referencias suficientes para asignar entrenamientos compatibles. Comprueba el historial de carrera y la disponibilidad.');
+        if(/R49_|R46_reservas/.test(cod))avisos.push('Alguna carrera o entrenamiento exigente no encaja en la semana. Revisa las fechas y los días disponibles.');
+        if(/R51_/.test(cod))avisos.push('No se ha podido encajar una reducción adecuada antes de la carrera.');
+        if(avisos.length)det.append(nodo('p','atlas-plan-form__nota',avisos.join(' ')));
+        const d=nodo('details');d.append(nodo('summary',null,'Motivos y detalles'),nodo('p','atlas-plan-form__nota',[...new Set(motivos)].map(etiqueta).join(' · ')));det.append(d);}
     }
   }
   function fila(box,nombre,valor){const row=nodo('div','atlas-plan-det__fila');row.append(nodo('dt',null,nombre),nodo('dd',null,valor));box.append(row);}
@@ -11788,36 +12042,36 @@ const ATLASVISTAPLANLOCAL=(()=>{
     const principal=dias.flatMap(d=>d.ocurrencias).find(x=>(g?x.idProvisional:x.id)===sem?.referenciaPrincipal),def=principal&&defs.get(principal.definicionId);
     el('ent-referencia').textContent=def&&(!g||g.revision===1||['tirada_larga','tirada_especifica','competicion'].includes(def.estimulo))?km(def.distancia_m/1000):'—';
     const b=el('ent-datos');b.replaceChildren();
-    fila(b,'Fase',etiqueta(sem?.fase));fila(b,'Tipo de semana',etiqueta(sem?.tipoSemana));fila(b,'Duración',t?dur(t.duracion_s)+(parcial?' · parcial':''):'—');
-    if(t){fila(b,'Sesiones de carrera',String(t.carreras)+(parcial?' · parcial':''));if(t.fuerza)fila(b,'Fuerza',t.fuerza+' · '+dur(t.fuerza_s));}
-    if(parcial)fila(b,'Subtotales','* Sólo sesiones definidas; faltan datos o decisiones.');
-    if(g&&g.revision>1)fila(b,'Revisión efectiva',String(g.revision)+' · fases/tipo de semana de la generación original');
-    if(g&&estado.estado==='revision_pendiente')fila(b,'Vigencia','Prescripción anterior · revisión pendiente');
-    const frag=document.createDocumentFragment(),estados={descanso_planificado:'Descanso planificado',sin_oportunidad:'Sin oportunidad (disponibilidad)',en_curso_no_prescrito:'Hoy · no prescrito',observacion_no_prescrita:'Pasado · no prescrito',reserva_pendiente:'Reserva pendiente',pendiente:'Pendiente de resolver'};
+    if(sem){const fase=({base:'Base',desarrollo:'Desarrollo',especifica:'Específica',taper:'Taper',puesta_a_punto:'Taper'})[sem.fase]??etiqueta(sem.fase);const tipo=({descarga:'Descarga',progresion:'Progresión',consolidacion:'Consolidación',reentrada:'Reentrada',recuperacion:'Recuperación',puesta_a_punto:'Taper'})[sem.tipoSemana];fila(b,'Fase',fase+(tipo&&tipo!==fase?' · '+tipo:''));}
+    if(parcial)fila(b,'Volumen','* Sólo sesiones definidas');
+    const frag=document.createDocumentFragment();
+    const dato=(valor,unidad)=>{const n=nodo('span','atlas-actividad-externa__dato');n.append(nodo('span',null,valor));if(unidad)n.append(nodo('span','atlas-actividad-externa__unidad',unidad));return n;};
+    const ritmo=v=>Number.isFinite(v)&&v>0?M.mostrarTiempo(Math.round(v)):'—';
     for(const d of M.semana(c,l,actual)){
       const row=nodo('section','atlas-plan__dia');row.dataset.dia=d.fecha;
       if(d.fecha===actual)row.dataset.hoy='true';if(d.fecha>actual)row.dataset.futuro='true';if(!d.dentro)row.dataset.fuera='true';
-      const day=dias.find(x=>x.fecha===d.fecha),card=C.crearVacio(d.fecha),contenido=card.lastElementChild;
-      contenido.removeAttribute('aria-hidden');contenido.className='atlas-actividad-externa__contenido';
-      let texto=!d.dentro?'Fuera del plan':d.fecha===actual?'Hoy · no prescrito':d.fecha<actual?'Pasado · no prescrito':sem?'Pendiente de resolver':p?'Pendiente de generación':'Sin plan generado';
-      if(day)texto=estados[day.estado]??(day.ocurrencias.length?(g?'Sesiones planificadas':'Sesiones propuestas'):'Pendiente de resolver');
-      if(g&&day&&d.fecha<=actual)texto='Prescripción anterior · ejecución no acreditada'+(day.ocurrencias.length?'':' · '+texto);
-      if(g&&day&&d.fecha>actual&&estado.estado==='revision_pendiente')texto='Prescripción anterior · revisión pendiente · '+texto;
-      row.setAttribute('aria-label',d.fecha+' · '+texto);contenido.append(nodo('p','atlas-plan-form__nota',texto));
-      if(day?.fase)contenido.append(nodo('p','atlas-plan-form__nota',etiqueta(day.fase)));
-      if(day?.descanso?.motivo)contenido.append(nodo('p','atlas-plan-form__nota',day.descanso.motivo));
-      for(const x of day?.ocurrencias??[]){
-        const f=defs.get(x.definicionId);if(!f)continue;
-        const btn=nodo('button','atlas-plan-local__ficha',(f.tipo==='fuerza'?'🏋🏻‍♂️ ':'🏃🏻‍♂️ ')+f.titulo);
-        btn.type='button';btn.dataset.ocurrencia=x.id;btn.disabled=aceptarEnCurso();
-        btn.addEventListener('click',()=>cb?.ficha(f));contenido.append(btn,nodo('p','atlas-plan-form__nota',[f.tipo==='carrera'?km(f.distancia_m/1000):null,dur(f.tiempo_s)].filter(Boolean).join(' · ')));
-        if(g&&typeof ATLASVISTAINTEGRACION!=='undefined'){const q=nodo('button','atlas-plan-local__ficha','Consultar ejecución / asociación');q.type='button';q.disabled=aceptarEnCurso();q.addEventListener('click',()=>void ATLASVISTAINTEGRACION.ocurrencia({tipo:'plan',idPlan:g.idPlan,idOcurrencia:x.id,revision:x.revision}));contenido.append(q);}
-        for(const a of f.asociados??[]){const ab=nodo('button','atlas-plan-local__ficha','↳ '+a.definicion.titulo+' · '+etiqueta(a.posicion));ab.type='button';ab.disabled=aceptarEnCurso();ab.addEventListener('click',()=>cb?.ficha(a.definicion));contenido.append(ab);}
-      }
-      row.append(card);frag.append(row);
+      const day=dias.find(x=>x.fecha===d.fecha),xs=day?.ocurrencias??[];
+      const ficha=(f,x,asociado=false)=>{
+        const card=C.crearVacio(d.fecha),contenido=card.lastElementChild;contenido.removeAttribute('aria-hidden');contenido.className='atlas-actividad-externa__contenido';
+        card.setAttribute('role','button');card.tabIndex=0;card.setAttribute('aria-label','Ver '+f.titulo);card.dataset.ocurrencia=x.id;
+        contenido.append(nodo('h4','atlas-actividad-externa__nombre',(f.tipo==='fuerza'?'🏋🏻‍♂️ ':'🏃🏻‍♂️ ')+(asociado?'↳ ':'')+f.titulo));
+        const datos=nodo('div','atlas-actividad-externa__datos');
+        if(f.tipo==='carrera'&&Number.isFinite(f.distancia_m))datos.append(dato((f.distancia_m/1000).toLocaleString('es-ES',{maximumFractionDigits:4}),'km'));
+        datos.append(dato(Number.isFinite(f.tiempo_s)?M.mostrarTiempo(Math.round(f.tiempo_s)):'—',''));
+        if(f.tipo==='carrera'&&f.ritmo)datos.append(dato(ritmo(f.ritmo.min)+(f.ritmo.min===f.ritmo.max?'':'–'+ritmo(f.ritmo.max)),'min/km'));
+        else if(f.tipo==='carrera'&&f.intensidadObjetivo?.tipo==='fc'){const v=f.intensidadObjetivo;datos.append(dato(v.min==null?'≤ '+v.max:v.max==null?'≥ '+v.min:v.min===v.max?String(v.min):v.min+'–'+v.max,'ppm'));}
+        contenido.append(datos);
+        const abrir=()=>{if(!aceptarEnCurso())cb?.ficha(f,g&&!asociado&&typeof ATLASVISTAINTEGRACION!=='undefined'?()=>ATLASVISTAINTEGRACION.ocurrencia({tipo:'plan',idPlan:g.idPlan,idOcurrencia:x.id,revision:x.revision}):null);};
+        card.addEventListener('click',abrir);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir();}});row.append(card);
+      };
+      for(const x of xs){const f=defs.get(x.definicionId);if(!f)continue;ficha(f,x);for(const a of f.asociados??[])ficha(a.definicion,x,true);}
+      if(!row.children.length){const card=C.crearVacio(d.fecha),contenido=card.lastElementChild;
+        const texto=day?.estado==='descanso_planificado'?'🛏️ Descanso':day?.estado==='sin_oportunidad'?'No disponible':day?.estado==='reserva_pendiente'?'Carrera pendiente':day?.estado==='pendiente'?'Pendiente de resolver':'';
+        if(texto){contenido.removeAttribute('aria-hidden');contenido.className='atlas-actividad-externa__contenido';contenido.append(nodo('h4','atlas-actividad-externa__nombre',texto));}row.append(card);}
+      frag.append(row);
     }
     el('ent-dias').replaceChildren(frag);botones();
-    requestAnimationFrame(()=>window.ATLASajustarFilaMetricas(el('ent-contadores')));
+    requestAnimationFrame(()=>{window.ATLASajustarFilaMetricas(el('ent-contadores'));window.ATLASFICHAEXTERNA.reajustarFichasExternas(el('ent-dias'));});
     return true;
   }
   for(const a of ['generar','continuar','aceptar'])el('ent-'+a).addEventListener('click',()=>{if(a!=='aceptar'||window.confirm('¿Aceptar exactamente esta propuesta como plan local? No se publicará en Garmin.'))void accion(a);});
@@ -12196,7 +12450,7 @@ const ATLASVISTAIND=(()=>{
     rs.slice().sort((a,b)=>Number(actual(a).estado==='retirado')-Number(actual(b).estado==='retirado')||(actual(a).peticion.fecha??'9999').localeCompare(actual(b).peticion.fecha??'9999')||actual(b).aceptadaEn-actual(a).aceptadaEn).forEach(a=>{
       const x=actual(a),d=def(a),card=text('article','','atlas-ind-item');card.dataset.independiente=a.id;
       card.append(text('h3',(d.tipo==='carrera'?'🏃🏻‍♂️ ':'🏋🏻‍♂️ ')+d.titulo));
-      card.append(text('p',J.nombres[d.estimulo]+' · '+formatFecha(x.peticion.fecha)+' · '+(x.estado==='retirado'?'Retirado':'Guardado local · no publicado'),'atlas-plan-form__nota'));
+      card.append(text('p',J.nombres[d.estimulo]+' · '+formatFecha(x.peticion.fecha)+' · '+(x.estado==='retirado'?'Retirado':'Guardado · no publicado'),'atlas-plan-form__nota'));
       const actions=text('div','','atlas-plan-form__acciones');
       actions.append(btn('Ver ficha',()=>{if(typeof ATLASVISTAINTEGRACION==='undefined'||!ATLASVISTAINTEGRACION.ocupada())ATLASPLANFICHAS.abrir(d,vista);}));
       if(typeof ATLASVISTAINTEGRACION!=='undefined')actions.append(btn('Consultar asociación y ejecución',()=>void ATLASVISTAINTEGRACION.abrirIndependientes({tipo:'independiente',idIndependiente:a.id})));
@@ -12347,11 +12601,8 @@ const ATLASVISTAIND=(()=>{
   }
   function presentar(p){
     vis('propuesta',true);el('propuesta-titulo').textContent=pruebaModo?(p.estado==='propuesta_para_revision'?'Propuesta de prueba':'Prueba no disponible'):(p.estado==='propuesta_para_revision'?'Propuesta de entrenamiento':'Entrenamiento no disponible');
-    const d=p.definicion,lim=p.limites,refs=new Set();
-    function fuente(o,depth=0){if(!o||typeof o!=='object'||depth>5||refs.size>=12)return;if(o.clave&&typeof o.clave==='string')refs.add(o.fecha?o.fecha+' · '+(o.id?'actividad '+o.id:o.clave.split(':').slice(-2).join(':')):o.clave.split(':').slice(-2).join(':'));for(const v of Object.values(o))if(typeof v==='object')fuente(v,depth+1);}
-    if(d)fuente(d.fuentes);
-    el('propuesta-texto').textContent=[p.motivo,d?(d.titulo+' · '+(d.tipo==='carrera'?(d.distancia_m/1000)+(pruebaModo?' km estimados · ':' km · '):'')+Math.ceil(d.tiempo_s/60)+' min estimados · '+formatFecha(p.peticion.fecha)):null,
-      lim?'Límites: '+(lim.metros>0?lim.metros/1000+' km · ':'')+Math.floor(lim.duracion_s/60)+' min.':null,refs.size?'Evidencias: '+[...refs].join('; '):null].filter(Boolean).join(' ');
+    const d=p.definicion,lim=p.limites;
+    el('propuesta-texto').textContent=d?[d.titulo,d.tipo==='carrera'?(d.distancia_m/1000).toLocaleString('es-ES')+' km':null,Math.ceil(d.tiempo_s/60)+' min estimados',formatFecha(p.peticion.fecha),!J.aceptable(h)?p.motivo:null].filter(Boolean).join(' · '):p.motivo??'No se ha podido generar un entrenamiento compatible.';
     vis('ficha',!!d);vis('aceptar',J.aceptable(h));const alt=el('alternativas');alt.replaceChildren();
     for(const t of p.alternativas??[])alt.append(btn('Consultar '+J.nombres[t],()=>{el('estimulo').value=t;mostrarCampos();abandonar();void generar();}));
   }
@@ -13124,7 +13375,9 @@ const ATLASANALISISEJECUCION=(()=>{
     const ok=base&&compOk(x.dosis)&&compOk(x.intensidad)&&ints.every(z=>compOk(z.comparacion));
     // Una desviación numérica aislada (incluso de todos los promedios) no
     // determina importancia deportiva sin criterio ratificado de materialidad.
+    const desviada=base&&compOk(x.dosis)&&x.intensidad.codigo==='desviacion'&&ints.every(z=>z.comparacion.codigo==='desviacion'&&z.comparacion.comparacion===x.intensidad.comparacion);
     const f=ok?finalidad('logrado','dosis_y_promedios_de_vueltas_compatibles','promedios_observados_no_control_instantaneo',['dosis','intensidad_vueltas']):
+      desviada?finalidad('parcial','dosis_cumplida_intensidad_media_fuera_de_objetivo','promedios_observados_sin_juicio_de_gravedad',['dosis','intensidad_vueltas']):
       finalidad('indeterminado','evidencia_esencial_o_materialidad_no_acreditada','actividad',['dosis','intensidad_vueltas']);
     return {comparaciones:evidencia,finalidad:f};
   }
@@ -13174,9 +13427,18 @@ const ATLASANALISISEJECUCION=(()=>{
       const e=AS.entradaEjecucion(r,aid),a=e.actividad;
       const ob=describir(a,e.fechaReal,e.contexto),extra={asociacion:e.asociacion,observacion:ob,cobertura:e.cobertura,
         incidencias:[...e.incidencias,...e.evidenciaIncidencias],referenciaActividad:a?src(a):null};
-      if(e.asociacion.estado!=='confirmada'||!e.prescripcion||!a)
+      if(e.asociacion.estado!=='confirmada'||!e.prescripcion||!a){
+        if(a&&ob.fin.estado==='calculado'){
+          const laps=observacionVueltas(a),rec=laps.reconciliacion?.completa;
+          const trabajo=rec?laps.vueltas.filter(v=>v.fase==='principal'&&v.rol==='carrera').length:null;
+          const pausas=rec?laps.vueltas.filter(v=>v.rol==='recuperacion').length:null;
+          ob.lecturaDeportiva={estado:'descriptiva',modalidad:a.deporte,trabajosObservados:trabajo,recuperacionesObservadas:pausas,
+            texto:a.carrera&&trabajo>0&&pausas>0?'La estructura registrada alterna trabajo y recuperación. Valorar el control del esfuerzo, no asumir que cada vuelta corresponde a una serie prescrita.':a.carrera?'Exposición de carrera registrada. Sin prescripción vinculada no se puede atribuir cumplimiento ni deducir la finalidad a partir del ritmo medio.':'Actividad registrada sin prescripción vinculada; su efecto específico no queda acreditado.',
+            limite:'No acredita cumplimiento, intensidad interna ni adaptación.'};
+        }
         return resultado(r,e.asociacion.tecnico==='obsoleto'?'obsoleto':e.asociacion.tecnico==='bloqueado'?'error':a?'parcial':'pendiente',
           e.asociacion.codigo??'asociacion_no_acreditada',extra);
+      }
       const d=e.prescripcion.definicion,v=P.validarDefinicion(d);
       if(!v.valida)return resultado(r,'error',v.codigo,extra);
       const ps=expandir(d),o=resumen(a),fin=ob.fin,modo=d.tipo==='fuerza'||a.deporte===d.deporte;
@@ -13666,7 +13928,7 @@ const ATLASANALISISRESPUESTA=(()=>{
       evolucion:C.contrasteObservado(s,e.resultados.capacidad,aid=>cronos.get(aid)?.fin.estado==='calculado'&&cronos.get(aid)?.compatibilidadCivil!=='incompatible'),
       objetivo:objetivos(s,e,cronos),contextoEvaluacion:{ventanas:cp(s.ventanas),historico:cp(s.cobertura.historico),dimensiones:cp(e.dimensiones),
         capacidad:cp(e.resultados.capacidad),ritmos:cp(e.resultados.ritmos),predisposicion:predisposicion(s,null,null)},
-      confianza:sal==='no_acreditada'?'insuficiente_indeterminada':'limitada',limite:'Testigo R26 conservado literalmente; no prueba de adaptación ni autorización para progresar.'};
+      confianza:sal==='no_acreditada'?'insuficiente_indeterminada':'limitada',limite:'Tendencia R26 rectificada y exposición comparable; no autorización para progresar.'};
   }
   function base(estado,codigo,r,extra={}){
     return freeze({contrato:1,tipo:'analisis_respuesta_posterior',version:V,estado,codigo,contexto:r?.contexto?cp(r.contexto):null,
@@ -13786,7 +14048,6 @@ const ATLASADAPTACION=(()=>{
    if(reserva&&ordinary.length||day?.reservaId&&ordinary.length)out.push('reserva_ordinaria');
    const tiempo=sum(on,x=>I.dosis(x.d).carrera_s+I.dosis(x.d).fuerza_s);
    if(a?.limite_s!=null&&tiempo>a.limite_s)out.push('limite_diario');
-   if(a?.disponible&&a.limite_s===null&&ordinary.length)out.push('limite_no_acreditado');
    if(on.some(x=>strength(x.d))&&!k.c.fuerza.habilitada)out.push('fuerza_deshabilitada');
    if(oc.length)out.push('independiente_fechado');
    if(on.length>1&&(on.length!==2||k.c.fuerza.dobles!=='permitir_si_necesario'||!on.some(x=>strength(x.d))||!on.some(x=>low(x.d))))out.push('doble_no_autorizada');
@@ -13918,7 +14179,7 @@ const ATLASADAPTACION=(()=>{
      return valid.length?ret('propuesta_para_revision','R148_restriccion_resuelta',{alternativas:[choose()],carencias:outside.map(x=>'Conflicto fuera de ventana: '+x.fecha),motivos:unique(fail)}):ret('pendiente','R149_conflicto_sin_delta_validado',{carencias:unique(fail)});
    }
    if(outside.length)return ret('pendiente','R150_conflictos_fuera_alcance');
-   if(viab)return ret('pendiente','R150_revisar_viabilidad');
+   if(viab&&!guard)return ret('pendiente','R150_revisar_viabilidad');
    if(!eligible.length)return ret('mantener','R142_sin_ocurrencias_elegibles');
    if(!carga.referencia.techo)return ret('pendiente','R25_referencia_no_acreditada');
    const inv=ATLASPRESCRIPCION.inventarioAdaptacion(k.s,lo.evidencias,k.e,carga.tirada,{...k.c.fuerza,preferencia:k.c.preferencias.fuerza});
@@ -13927,14 +14188,17 @@ const ATLASADAPTACION=(()=>{
    if(guard){
      for(const l of weekList){
        const w=g.semanas.find(w=>w.lunes===l),b=tot(porSemana(base,l)).carrera,within=eligible.filter(x=>M.lunes(x.fecha)===l&&x.d.tipo==='carrera'),ds=k.f.dias.filter(d=>M.lunes(d.fecha)===l&&dentro(d.fecha,desde,hasta)&&k.available(d.fecha)?.disponible&&!d.reservaId&&!k.occup.has(d.fecha)).map(d=>k.available(d.fecha));
-       const ref=carga.inferior(min(b,carga.referencia.techo),ds);if(!ref||w.taper)continue;
-       for(const x of within){const room={metros:Math.min(x.d.distancia_m,ref.vector.metros-b.metros+x.d.distancia_m),duracion_s:Math.min(x.d.tiempo_s,ref.vector.duracion_s-b.duracion_s+x.d.tiempo_s)};
-         for(const stim of unique([low(x.d)?x.d.estimulo:'rodaje_facil','recuperacion'])){const d=candidate(x,stim,room,ref,true);if(d)tryOne([{id:x.x.id,fecha:x.fecha,def:d}],'reduccion',ref.vector);}
-         tryOne([{id:x.x.id,fecha:null}],'reduccion',ref.vector);
+       if(w.taper)continue;
+       const menor=carga.inferior(min(b,carga.referencia.techo),ds),ref=menor??carga.referencia.representativo;
+       if(!ref)continue;
+       const cota=menor?.vector??min(b,carga.referencia.techo);
+       for(const x of within){const room={metros:Math.min(x.d.distancia_m,cota.metros-b.metros+x.d.distancia_m),duracion_s:Math.min(x.d.tiempo_s,cota.duracion_s-b.duracion_s+x.d.tiempo_s)};
+         for(const stim of unique([low(x.d)?x.d.estimulo:'rodaje_facil','recuperacion'])){const d=candidate(x,stim,room,ref,true);if(d)tryOne([{id:x.x.id,fecha:x.fecha,def:d}],'reduccion',cota);}
+         tryOne([{id:x.x.id,fecha:null}],'reduccion',cota);
        }
        if(valid.length)break;
      }
-     return valid.length?ret('propuesta_para_revision','R145_escalon_observado',{alternativas:[choose()],motivos:unique(fail)}):ret('pendiente','R145_sin_escalon_encajable',{carencias:unique(fail)});
+     return valid.length?ret('propuesta_para_revision','R145_reduccion_prudente',{alternativas:[choose()],motivos:unique(fail)}):ret('pendiente','R145_sin_reduccion_validada',{carencias:unique(fail)});
    }
    // No progresar si un cambio de referencia, pauta, incertidumbre o guardas exige revisión.
    const fav=lo.estado==='favorable_condicional'&&!lo.guardas.contradiccionesTemporales.length&&!lo.guardas.restricciones.length&&!k.pautas.length&&!k.s.incidencias.some(x=>x.estado==='contradictorio');
@@ -14113,7 +14377,7 @@ const ATLASVISTAINTEGRACION=(()=>{
    if(independiente){originalHost.append(panel());if(indHost())indHost().hidden=true;independiente=false;}
    if(box()){box().replaceChildren();status('Consulta local a petición.');el('i7-adaptar').hidden=false;}
  }
- function abrir(c){cerrar();cfg=c;}
+ function abrir(c){cerrar();cfg=c;el('i7-acordeon').open=false;}
  function abrirIndependientes(sel=null){
    if(busy||!indHost())return;
    cerrar();independiente=true;indHost().append(panel());indHost().hidden=false;el('i7-adaptar').hidden=true;
@@ -14263,7 +14527,7 @@ const ATLASVISTAINTEGRACION=(()=>{
    },form);
    const res=node('div');form.append(res);
  }
- function ocurrencia(s){if(!cfg||busy)return;el('det-estado').open=true;return leer('ocurrencia',s);}
+ async function ocurrencia(s){if(!cfg||busy)return;el('det-estado').open=true;el('i7-acordeon').open=true;await leer('ocurrencia',s);if(cfg&&!independiente&&el('det-estado').open&&el('i7-acordeon').open)requestAnimationFrame(()=>el('i7-acordeon').scrollIntoView({block:'start'}));}
  for(const [id,tipo] of [['i7-consultar','actividades'],['i7-adaptar','adaptacion'],['i7-historial','historia']])el(id).addEventListener('click',()=>void leer(tipo));
  document.getElementById('atlas-ind-i7-abrir').addEventListener('click',()=>void abrirIndependientes());
  ATLASDB.suscribirRevision(invalida);window.addEventListener('focus',invalida);window.addEventListener('atlas:sincronizacion:fin',invalida);
