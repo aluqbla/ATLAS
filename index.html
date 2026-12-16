@@ -1109,7 +1109,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.139</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.140</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -2326,17 +2326,20 @@
         const r = await ATLASACCESO.solicitarResumenRapido(a, b, soloVfc);
         if (r.estado !== "ok") throw Error(r.estado || "error_garmin");
         if (r.desde !== a || r.hasta !== b || !r.datos || typeof r.datos !== "object") throw Error("respuesta_incoherente");
-        if (soloVfc && !("vfc_resumen" in r.datos)) throw Error("respuesta_incoherente");
+        if (soloVfc && !(Array.isArray(r.datos.vfc_resumen) ||
+            (r.datos.vfc_resumen === null && Array.isArray(r.ausentes) && r.ausentes.includes("vfc_resumen")))) throw Error("respuesta_incoherente");
         return compactar(r.datos, a, b);
       }
       async function importarVentana(a,b,actualizar){
         if(!actualizar&&await ventanaCompleta(a,b))return {reutilizada:true};
         const porDia=await solicitar(a,b);return guardar(porDia,[a,b],actualizar);
       }
-      // Rectificación puntual: sólo días con VFC medida y sin rango completo.
+      // Una consulta válida sin rango no es un fallo de sincronización.
+      const claveAusenciaVfc = dia => "historico:rapido:vfc_sin_rango:" + dia;
+      const rangoVfcValido = v => typeof v?.referenciaInferior === "number" && typeof v?.referenciaSuperior === "number" && v.referenciaInferior > 0 && v.referenciaSuperior >= v.referenciaInferior && v.referenciaSuperior <= 300;
       async function repararVfc(hasta, comprobar, progreso) {
         await recuperarAntiguos("1900-01-01", hasta, true);
-        const pendientes = [];
+        const candidatos = [];
         await new Promise((ok, fallo) => {
           const tx = ATLASDB.almacen("readonly").transaction;
           const pfx = "historico:resumen:dia:";
@@ -2344,14 +2347,19 @@
           req.onsuccess = () => {
             const c = req.result; if (!c) return;
             const d = c.value?.datos, v = d?.vfc;
-            if (diaValido(d?.dia) && d.dia <= hasta && typeof v?.ultimaNoche === "number" && v.ultimaNoche > 0 &&
-                !(typeof v.referenciaInferior === "number" && typeof v.referenciaSuperior === "number" && v.referenciaInferior > 0 && v.referenciaSuperior >= v.referenciaInferior && v.referenciaSuperior <= 300)) pendientes.push(d.dia);
+            if (diaValido(d?.dia) && d.dia <= hasta && typeof v?.ultimaNoche === "number" && v.ultimaNoche > 0 && !rangoVfcValido(v)) candidatos.push(d.dia);
             c.continue();
           };
           tx.oncomplete = ok; tx.onabort = () => fallo(tx.error || Error("lectura_fallida"));
         });
-        pendientes.sort();
-        let faltan = 0;
+        const pendientes = [];
+        for (const dia of candidatos.sort()) {
+          comprobar();
+          const consulta = (await ATLASDB.leer(claveAusenciaVfc(dia)))?.datos?.consultado;
+          // Los días recientes pueden completarse después; los antiguos se revisan semanalmente.
+          const limite = sumar(hasta, dia >= sumar(hasta, -6) ? 0 : -6);
+          if (!diaValido(consulta) || consulta < limite || consulta > hasta) pendientes.push(dia);
+        }
         for (let i = 0; i < pendientes.length;) {
           comprobar();
           const a = pendientes[i], dias = new Set([a]); i++;
@@ -2359,17 +2367,19 @@
           const b = [...dias].at(-1);
           progreso("Rango VFC");
           const datos = await solicitar(a, b, true), rangos = new Map();
-          for (const [dia, d] of datos) if (dias.has(dia) && d.vfc?.referenciaSuperior != null) {
+          for (const [dia, d] of datos) if (dias.has(dia) && rangoVfcValido(d.vfc)) {
             rangos.set(dia, {vfc:{referenciaInferior:d.vfc.referenciaInferior, referenciaSuperior:d.vfc.referenciaSuperior}});
           }
           await guardar(rangos);
           for (const dia of dias) {
+            comprobar();
             const v = (await ATLASDB.leer(claveDia(dia)))?.datos?.vfc;
-            if (!(typeof v?.referenciaInferior === "number" && typeof v?.referenciaSuperior === "number" && v.referenciaInferior > 0 && v.referenciaSuperior >= v.referenciaInferior && v.referenciaSuperior <= 300)) faltan++;
+            if (rangoVfcValido(v)) continue;
+            if (rangos.has(dia)) throw Error("rango_vfc_no_guardado");
+            await ATLASDB.guardarSiInvalido({clave:claveAusenciaVfc(dia),tipo:"historico:progreso",origen:"ATLAS",datos:{consultado:hasta}}, r=>r?.datos?.consultado===hasta);
           }
         }
         comprobar();
-        return faltan;
       }
       return Object.freeze({importarVentana,recuperarAntiguos,repararVfc,diasDeFamilia:(familia,bruto,desde,hasta)=>[...desglosar(bruto,desde,hasta)].filter(([,d])=>!!resumir(familia,d)).map(([dia])=>dia)});
     })();
@@ -5910,9 +5920,9 @@ const ATLASMOTOR=(()=>{
          }
        }else await incremental();
        let vfcPendiente=false;
-       try{vfcPendiente=(await ATLASRAPIDO.repararVfc(hoy(),comprobar,progreso))>0;}catch(e){if(pausa||e.message==='pausado')throw e;vfcPendiente=true;}
+       try{await ATLASRAPIDO.repararVfc(hoy(),comprobar,progreso);}catch(e){if(pausa||e.message==='pausado')throw e;vfcPendiente=true;}
        estado=vfcPendiente||window.ATLASperfilParcial?'parcial':'completado';
-       if(vfcPendiente)aviso('Rango VFC pendiente de recuperar. Se conservan los datos guardados.');
+       if(vfcPendiente)aviso('No se ha podido comprobar algún rango de VFC. Se conservan los datos guardados.');
        else if(window.ATLASperfilParcial)aviso('Algunos campos de Perfil no se han confirmado. Los datos guardados se conservan.');
        await meta('ultima_'+(modo==='historico'?'importacion':'sync'),{instante:Date.now()});
        return {estado};
