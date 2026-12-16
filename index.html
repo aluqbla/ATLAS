@@ -839,7 +839,7 @@
   </details>
   <details class="atlas-acordeon" id="atlas-plan-det-estado">
     <summary><span class="atlas-hoy-seccion__titulo">📊 Estado actual</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
-    <div class="atlas-plan-det__contenido"><dl id="atlas-plan-det-estado-datos" class="atlas-plan-det__lista" aria-live="polite"></dl><p class="atlas-plan-form__nota">Capacidad pendiente de calcular.</p></div>
+    <div class="atlas-plan-det__contenido"><dl id="atlas-plan-det-estado-datos" class="atlas-plan-det__lista" aria-live="polite"></dl><p id="atlas-plan-det-capacidad-nota" class="atlas-plan-form__nota" hidden></p></div>
   </details>
   <details class="atlas-acordeon" id="atlas-plan-det-ritmos">
     <summary><span class="atlas-hoy-seccion__titulo">⏱️ Ritmos</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
@@ -1084,7 +1084,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.142</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.143</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -2007,7 +2007,7 @@
         });
         return {actividades,fits};
       }
-      function clasificar(actividades,fits,garmin){
+      function clasificar(actividades,fits,garmin,recientes=false){
         const filas=new Map(distancias.map(d=>[d,new Map()]));
         for(const x of Array.isArray(garmin?.filas)?garmin.filas:[]){
           const c=candidatoGarmin(x);if(!c)continue;
@@ -2048,10 +2048,16 @@
           d?a.segundos-b.segundos||a.id-b.id:b.metros-a.metros||(a.segundos??Infinity)-(b.segundos??Infinity)||a.id-b.id).slice(0,3));
         const orden=(a,b)=>b.metros-a.metros||String(b.fecha).localeCompare(String(a.fecha))||b.id-a.id;
         pendientes.sort(orden);prioritarias.sort(orden);
-        return {podios,total,revisadas,completas,pendientes:pendientes.map(a=>a.id),prioritarias:prioritarias.map(a=>a.id)};
+        return {podios,total,revisadas,completas,pendientes:pendientes.map(a=>a.id),prioritarias:prioritarias.map(a=>a.id),...(recientes?{esfuerzos:[...filas.entries()].filter(([d])=>d>0).flatMap(([,m])=>[...m.values()])}:{})};
       }
       async function ranking(garmin){const i=await inventario();return clasificar(i.actividades,i.fits,garmin);}
-      return Object.freeze({guardar,ranking});
+      async function esfuerzosDesde(desde,hasta){
+        const i=await inventario(),perfil=await ATLASDB.leer('vista:perfil:actual');
+        const actividades=new Map([...i.actividades].filter(([,a])=>a.fecha>=desde&&a.fecha<=hasta));
+        const garmin={filas:(perfil?.datos?.marcas_garmin?.filas??[]).filter(x=>actividades.has(x.id)&&x.fecha>=desde&&x.fecha<=hasta)};
+        return clasificar(actividades,i.fits,garmin,true).esfuerzos;
+      }
+      return Object.freeze({guardar,ranking,esfuerzosDesde});
     })();
 
     const ATLASGPS = (() => {
@@ -3483,6 +3489,11 @@
     return true;
   }
   const readEvolution=ATLASDB.cacheLectura?.(leerEvolucionDatos)??leerEvolucionDatos;
+  window.ATLASreferenciasCapacidad=async()=>{
+    await readEvolution();
+    const ultimo=m=>{const fecha=[...m.keys()].sort().at(-1);return fecha?{fecha,valor:m.get(fecha)}:null;};
+    return {vo2:ultimo(vo2),pronosticos:Object.fromEntries([5000,10000,21097.5,42195].map((d,i)=>[d,ultimo(predictions.get(PRED[i][0]))]))};
+  };
   window.ATLASresumenPronosticos=async()=>{await readEvolution();const days=[...new Set([...predictions.values()].flatMap(m=>[...m.keys()]))].sort();return 'Pronósticos: '+days.length+' fechas'+(days.length?' ('+days[0]+' a '+days.at(-1)+')':'')+'.';};
   window.ATLASresumenUmbral=async()=>{
     await readEvolution();
@@ -6505,7 +6516,34 @@ const ATLASTRAINING = (() => {
     const [datos,recuperacion]=await Promise.all([window.ATLASplanCalendario.leerEvaluacionLocal(),leerRecuperacion(fecha)]);
     return evaluar(datos,fecha,recuperacion);
   }
-  return Object.freeze({evaluar,estadoLocal});
+  // Riegel: equivalencia de esfuerzos de resistencia (exponente publicado 1,06).
+  // No es una garantía de carrera ni una medición de resistencia específica.
+  const distancias=[5000,10000,21097.5,42195];
+  function capacidad(estado,esfuerzos,umbrales,referencias){
+    const fecha=estado.fecha,desde=sumar(fecha,-56),reciente=sumar(fecha,-28);
+    const validos=esfuerzos.filter(e=>e.fecha>=desde&&e.fecha<=fecha&&positivo(e.segundos)&&distancias.includes(e.distancia));
+    const umbral=umbrales?.ritmo;
+    const proxy=umbral?.fecha>=desde&&umbral.fecha<=fecha&&positivo(umbral.segundos_km)?{distancia:3600000/umbral.segundos_km,segundos:3600,fecha:umbral.fecha,fuente:'umbral_proxy'}:null;
+    const equivalencia=(e,d)=>e.segundos*Math.pow(d/e.distancia,1.06);
+    const resultados=distancias.map(d=>{
+      const directos=validos.filter(e=>e.distancia===d).sort((a,b)=>a.segundos-b.segundos||b.fecha.localeCompare(a.fecha));
+      // Preferir esfuerzos cercanos a la distancia, recientes y de mayor duración.
+      // Los tramos FIT acreditan rendimiento observado, no necesariamente máximo.
+      const candidatos=validos.filter(e=>e.fecha>=reciente&&e.distancia>=d/2&&e.distancia<=d*2);
+      const base=directos.find(e=>e.fecha>=reciente)??candidatos.sort((a,b)=>Math.abs(Math.log(a.distancia/d))-Math.abs(Math.log(b.distancia/d))||a.segundos-b.segundos)[0]??directos[0]??validos.slice().sort((a,b)=>Math.abs(Math.log(a.distancia/d))-Math.abs(Math.log(b.distancia/d))||b.fecha.localeCompare(a.fecha))[0]??proxy;
+      const observado=directos[0]??null,garmin=referencias?.pronosticos?.[d]??null;
+      const larga=estado.maxima?.maximaObservada?.metros??null;
+      const extrapolada=!!base&&(base.distancia!==d||base.fuente==='umbral_proxy');
+      const resistencia=d>=21097.5?(larga===null?'sin_datos':larga>=d?'distancia_observada':'distancia_no_acreditada'):'no_evaluada';
+      return {distancia_m:d,segundos:base?Math.round(equivalencia(base,d)):null,observado,base:base??null,garmin,extrapolada,resistencia,estado:!base?'Sin evidencia':base.fuente==='umbral_proxy'?'Estimación orientativa por umbral':extrapolada?'Equivalencia teórica':'Esfuerzo observado',contrasteUmbral:base&&proxy?Math.round(equivalencia(proxy,d)):null};
+    });
+    return {fecha,resultados,vo2:referencias?.vo2??null,umbral:umbrales??null,ventana_dias:56};
+  }
+  async function capacidadLocal(estado,umbrales){
+    const [e,r]=await Promise.allSettled([ATLASMARCAS.esfuerzosDesde(sumar(estado.fecha,-56),estado.fecha),window.ATLASreferenciasCapacidad()]);
+    return {...capacidad(estado,e.status==='fulfilled'?e.value:[],umbrales,r.status==='fulfilled'?r.value:null),lecturaParcial:e.status!=='fulfilled'||r.status!=='fulfilled'};
+  }
+  return Object.freeze({evaluar,estadoLocal,capacidad,capacidadLocal});
 })();
 </script>
 
@@ -6872,23 +6910,30 @@ const ATLASPLANDETALLE=(()=>{
     filas('det-ritmos-datos',[...['🪫 Recuperación','🟢 Fácil','🔵 Aeróbico','🟠 Umbral','🔴 VO₂ máx.','🔁 Repeticiones','🎯 Específico actual'].map(x=>[x,'—']),['🎯 Ritmo objetivo',ritmoObjetivo(cfg)]]);
 
   }
-  function estadoFilas(v,u,pendiente=false){
+  function estadoFilas(v,u,pendiente=false,c=null){
+    const estimacion=c?.resultados.find(x=>x.distancia_m===cfg.distancia_m);
+    const aviso=el('det-capacidad-nota');
+    aviso.textContent=estimacion?.segundos!=null?[estimacion.estado,estimacion.resistencia==='distancia_no_acreditada'?'Resistencia para la distancia aún no acreditada en las últimas 8 semanas.':'',c.lecturaParcial?'Datos parciales.':''].filter(Boolean).join('. ') : pendiente?'':'Capacidad sin evidencia suficiente.';
+    aviso.hidden=!aviso.textContent;
     const metric=x=>x?.metros!=null?(x.metros>0&&x.metros<5?'< 0,01':num(x.metros/1000))+' km':'—';
     const nota=x=>pendiente?'Lectura pendiente':x?.estado||(!x?'Sin datos':'');
     filas('det-estado-datos',[
-      ['📏 Volumen · 4 semanas',metric(v?.volumen),nota(v?.volumen)],
-      ['🏃🏻‍♂️ Tirada larga · referencia',metric(v?.maxima),nota(v?.maxima)],
+      ['📏 Volumen',metric(v?.volumen),nota(v?.volumen)],
+      ['🏃🏻‍♂️ Tirada larga',metric(v?.maxima),nota(v?.maxima)],
       ['⏱️ Ritmo umbral',u?.ritmo?ritmo(u.ritmo.segundos_km):'—',u?.ritmo?fecha(u.ritmo.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['❤️ FC umbral',u?.fc?num(u.fc.ppm,0)+' ppm':'—',u?.fc?fecha(u.fc.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['🎯 Objetivo',objetivo(cfg)],
-      ['⚡ Capacidad','—']
+      ['⚡ Capacidad',estimacion?.segundos!=null?M.mostrarTiempo(estimacion.segundos):'—']
     ]);
   }
   async function cargarEstado(){
     const token=++serial;estadoFilas(null,null,true);
     const [v,u]=await Promise.allSettled([ATLASTRAINING.estadoLocal(),window.ATLASultimosUmbralesLocal()]);
     if(token!==serial||!cfg)return;
-    estadoFilas(v.status==='fulfilled'?v.value:null,u.status==='fulfilled'?u.value:null);
+    const deportivo=v.status==='fulfilled'?v.value:null,umbral=u.status==='fulfilled'?u.value:null;
+    let c=null;try{if(deportivo)c=await ATLASTRAINING.capacidadLocal(deportivo,umbral);}catch{}
+    if(token!==serial||!cfg)return;
+    estadoFilas(deportivo,umbral,false,c);
   }
   const btn=[];
   for(let i=0;i<7;i++){
