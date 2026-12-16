@@ -1084,7 +1084,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.141</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.142</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -6099,27 +6099,8 @@ const ATLASMOTOR=(()=>{
     finally{if(token===ticket){leyendo=false;if(error||falloPrevio||pintada!==cache)representar();}}
   }
   function cargar(){firmaPlan=ATLASDB.firmaLectura?.()??null;lecturaPlan=cargarLocal();return lecturaPlan;}
-  async function estadoLocal(){
-    if(!lecturaPlan||firmaPlan!==(ATLASDB.firmaLectura?.()??null))await cargar();
-    else {let p;do{p=lecturaPlan;await p;}while(p!==lecturaPlan);}
-    const actual=hoy();
-    function ventana(n,maximo){
-      const desde=sumar(actual,1-n);let valor=0,completo=!!cache&&!error,evidencia=false,observadas=0;
-      for(let i=0;i<n;i++){
-        const d=sumar(desde,i),cobertura=!!cache?.intervalos.some(([a,b])=>a<=d&&d<=b)&&!error;
-        evidencia=evidencia||cobertura;completo=completo&&cobertura;
-        for(const f of cache?.porDia.get(d)??[])if(f.carrera){
-          evidencia=true;
-          if(f.respaldo||f.metros===null||!Number.isFinite(f.metros)||f.metros<0){completo=false;continue;}
-          if(f.metros>0){observadas++;valor=maximo?Math.max(valor,f.metros):valor+f.metros;}
-        }
-      }
-      for(const d of [sumar(desde,-1),sumar(actual,1)])if((cache?.porDia.get(d)??[]).some(f=>f.carrera&&f.respaldo)){completo=false;evidencia=true;}
-      return {metros:observadas||(!maximo&&completo)?valor:null,estado:completo?'':evidencia?'Datos parciales':'Sin datos'};
-    }
-    return {volumen:ventana(7,false),maxima:ventana(28,true)};
-  }
-  window.ATLASplanCalendario=Object.freeze({lunes,sumar,tramo,crearVacio,relativa,estadoLocal});
+  // Lectura compartida, sin renderizado ni consultas remotas.
+  window.ATLASplanCalendario=Object.freeze({lunes,sumar,tramo,crearVacio,relativa,leerEvaluacionLocal:leerPlanCache});
   function mover(n){const d=sumar(seleccion??lunes(hoy()),7*n);if(semanaValida(d)){seleccion=d;representar();}}
   el('atlas-plan-anterior').addEventListener('click',()=>mover(-1));
   el('atlas-plan-siguiente').addEventListener('click',()=>mover(1));
@@ -6471,6 +6452,63 @@ const ATLASPLANCONFIG = (() => {
   return Object.freeze({leer,crear,editar,retirar,borrador,analizar,configValida,parseTiempo,mostrarTiempo,idNuevo,hoy,dia,diaSemana,claveConfirmacion,DIAS,DISTANCIAS,sumar,lunes,semanaEnPlan,semanaInicial,numeroSemana,semana,semanaBorrador,analizarSemana,guardarSemana});
 })();
 </script>
+<script id="atlas-training">
+/* 6.2.2 — Evaluación deportiva observada; sin prescripción ni escrituras. */
+const ATLASTRAINING = (() => {
+  'use strict';
+  const sumar=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+  const mediana=a=>{if(!a.length)return null;const v=[...a].sort((a,b)=>a-b),i=Math.floor(v.length/2);return v.length%2?v[i]:(v[i-1]+v[i])/2;};
+  const positivo=n=>typeof n==='number'&&Number.isFinite(n)&&n>0?n:null;
+  const estado=(n,total)=>n===total?'':n?'Datos parciales':'Sin datos';
+  function evaluar({porDia,intervalos},fecha,recuperacion=null){
+    const lunes=sumar(fecha,-((new Date(fecha+'T00:00:00Z').getUTCDay()+6)%7));
+    const get=window.ATLASFICHAEXTERNA.datoResumen;
+    const semanas=[];
+    for(let i=8;i>=1;i--){
+      const inicio=sumar(lunes,-7*i),fin=sumar(inicio,6),carreras=[];
+      let cubiertos=0,incierta=false,distanciaIncierta=false;
+      for(let j=0;j<7;j++){
+        const d=sumar(inicio,j);if(intervalos.some(([a,b])=>a<=d&&d<=b))cubiertos++;
+        for(const f of porDia.get(d)??[])if(f.carrera){
+          if(f.respaldo){incierta=true;continue;}
+          const metros=positivo(f.metros);if(metros===null)distanciaIncierta=true;
+          carreras.push({id:f.id,fecha:d,metros,segundos:positivo(get(f.a,'duration')),fcMedia:positivo(get(f.a,'averageHR')),efectoAerobico:get(f.a,'aerobicTrainingEffect'),efectoAnaerobico:get(f.a,'anaerobicTrainingEffect')});
+        }
+      }
+      for(const d of [sumar(inicio,-1),sumar(fin,1)])if((porDia.get(d)??[]).some(f=>f.carrera&&f.respaldo))incierta=true;
+      const completa=cubiertos===7&&!incierta,distanciaCompleta=completa&&!distanciaIncierta;
+      const distancias=carreras.map(x=>x.metros).filter(x=>x!==null);
+      const maxima=carreras.filter(x=>x.metros!==null).sort((a,b)=>b.metros-a.metros)[0]??null;
+      semanas.push({inicio,fin,cubiertos,completa,distanciaCompleta,sesiones:carreras.length||completa?carreras.length:null,metros:distancias.length||distanciaCompleta?distancias.reduce((a,b)=>a+b,0):null,maxima,carreras});
+    }
+    function resumen(s){
+      const completas=s.filter(x=>x.completa),distancias=s.filter(x=>x.distanciaCompleta),evidencia=s.some(x=>x.cubiertos||x.carreras.length);
+      return {metros:mediana(distancias.map(x=>x.metros)),frecuencia:mediana(completas.map(x=>x.sesiones)),semanasCompletas:distancias.length,semanasConCarrera:completas.filter(x=>x.sesiones>0).length,semanasSinCarrera:completas.filter(x=>x.sesiones===0).map(x=>x.inicio),estado:distancias.length===s.length?'':evidencia?'Datos parciales':'Sin datos'};
+    }
+    const reciente=semanas.slice(-4),previa=semanas.slice(0,4),volumen=resumen(reciente),contraste=resumen(semanas),anterior=resumen(previa);
+    const tendencia=volumen.semanasCompletas===4&&anterior.semanasCompletas===4?{diferencia_m:volumen.metros-anterior.metros,porcentaje:anterior.metros>0?100*(volumen.metros-anterior.metros)/anterior.metros:null}:null;
+    // Máximas semanales observadas: referencia reciente robusta, no clasificación automática de tiradas.
+    const candidatas=s=>s.map(x=>x.maxima).filter(Boolean);
+    const ultimas=candidatas(reciente),todas=candidatas(semanas),maximasCompletas=reciente.filter(x=>x.distanciaCompleta&&x.maxima).map(x=>x.maxima.metros);
+    const maxima={metros:mediana(maximasCompletas),estado:volumen.estado||(!ultimas.length?'Sin carreras':''),recientes:ultimas,historico:todas,maximaObservada:todas.reduce((a,b)=>!a||b.metros>a.metros?b:a,null)};
+    return {fecha,semanas,volumen,contraste,anterior,tendencia,maxima,recuperacion};
+  }
+  async function leerRecuperacion(fecha){
+    const fechas=Array.from({length:7},(_,i)=>sumar(fecha,-i));
+    const [pred,carga,...dias]=await Promise.all([ATLASDB.leer('vista:hoy:predisposicion'),ATLASDB.leer('vista:hoy:carga:'+fecha),...fechas.map(d=>ATLASDB.leer('historico:resumen:dia:'+d))]);
+    const historial=dias.map((r,i)=>r?.datos?.dia===fechas[i]?{fecha:fechas[i],sueno:r.datos.sueno??null,vfc:r.datos.vfc??null,fcReposo:r.datos.salud?.fcReposo??null}:{fecha:fechas[i],sueno:null,vfc:null,fcReposo:null});
+    const p=pred?.datos;
+    return {predisposicion:p?.fecha===fecha?p:null,ultimaPredisposicion:p?.fecha<=fecha?p:null,carga:carga?.datos?.fecha===fecha?carga.datos:null,hoy:historial[0],historial};
+  }
+  async function estadoLocal(){
+    const fecha=ATLASPLANCONFIG.hoy();
+    const [datos,recuperacion]=await Promise.all([window.ATLASplanCalendario.leerEvaluacionLocal(),leerRecuperacion(fecha)]);
+    return evaluar(datos,fecha,recuperacion);
+  }
+  return Object.freeze({evaluar,estadoLocal});
+})();
+</script>
+
 <script id="atlas-plan-fichas-modelo">
 /* 5.9.5 — Contrato transitorio de PRESENTACIÓN, independiente del motor.
    No son registros IndexedDB ni resultados calculados del corredor.
@@ -6838,8 +6876,8 @@ const ATLASPLANDETALLE=(()=>{
     const metric=x=>x?.metros!=null?(x.metros>0&&x.metros<5?'< 0,01':num(x.metros/1000))+' km':'—';
     const nota=x=>pendiente?'Lectura pendiente':x?.estado||(!x?'Sin datos':'');
     filas('det-estado-datos',[
-      ['📏 Volumen · 7 días',metric(v?.volumen),nota(v?.volumen)],
-      ['🏃🏻‍♂️ Máxima registrada · 28 días',metric(v?.maxima),nota(v?.maxima)],
+      ['📏 Volumen · 4 semanas',metric(v?.volumen),nota(v?.volumen)],
+      ['🏃🏻‍♂️ Tirada larga · referencia',metric(v?.maxima),nota(v?.maxima)],
       ['⏱️ Ritmo umbral',u?.ritmo?ritmo(u.ritmo.segundos_km):'—',u?.ritmo?fecha(u.ritmo.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['❤️ FC umbral',u?.fc?num(u.fc.ppm,0)+' ppm':'—',u?.fc?fecha(u.fc.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['🎯 Objetivo',objetivo(cfg)],
@@ -6848,7 +6886,7 @@ const ATLASPLANDETALLE=(()=>{
   }
   async function cargarEstado(){
     const token=++serial;estadoFilas(null,null,true);
-    const [v,u]=await Promise.allSettled([C.estadoLocal(),window.ATLASultimosUmbralesLocal()]);
+    const [v,u]=await Promise.allSettled([ATLASTRAINING.estadoLocal(),window.ATLASultimosUmbralesLocal()]);
     if(token!==serial||!cfg)return;
     estadoFilas(v.status==='fulfilled'?v.value:null,u.status==='fulfilled'?u.value:null);
   }
