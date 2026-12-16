@@ -534,7 +534,10 @@
   }
 
   /* 5.9.2 — Plan: calendario real semanal, sin motor ni prescripciones. */
-  .atlas-plan__acciones {display:flex;align-items:center;gap:5px;}
+  .atlas-plan__acciones {display:flex;align-items:center;gap:5px;position:relative;}
+  .atlas-plan-menu {position:absolute;top:calc(100% + 6px);right:0;z-index:20;width:max-content;max-width: min(290px,80vw);padding:5px;background:#202025;border:1px solid #34343b;border-radius:14px;box-shadow:0 6px 20px #0008;}
+  .atlas-plan-menu button {display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;padding:12px;border-radius:9px;cursor:pointer;}
+  .atlas-plan-menu button:disabled {opacity:.45;cursor:default;}
   .atlas-plan__crear:disabled {opacity:.35;cursor:default;}
   .atlas-plan__semana {margin:6px 0 0;}
   .atlas-plan__contexto {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:8px;row-gap:0;min-width:0;}
@@ -794,9 +797,14 @@
   <div class="atlas-hoy__cabecera">
     <h2>Plan</h2>
     <div class="atlas-plan__acciones">
-      <button id="atlas-plan-crear" class="atlas-control-icon atlas-plan__crear" type="button" aria-label="Crear plan" title="Crear plan">
+      <button id="atlas-plan-crear" class="atlas-control-icon atlas-plan__crear" type="button" aria-label="Añadir" title="Añadir" aria-expanded="false" aria-controls="atlas-plan-menu">
         <svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
       </button>
+      <div id="atlas-plan-menu" class="atlas-plan-menu" hidden>
+        <button id="atlas-plan-menu-crear" type="button">Crear plan</button>
+        <button type="button" disabled title="Disponible en fase 6">Crear entrenamiento</button>
+        <button type="button" disabled title="Disponible en fase 6">Prueba de umbral de lactato</button>
+      </div>
       <button id="atlas-plan-actualizar" class="atlas-control-icon atlas-hoy__actualizar" type="button" aria-label="Actualizar datos de Garmin" title="Actualizar datos de Garmin">
         <svg class="atlas-icon atlas-hoy__flecha" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 9a8 8 0 1 0 1 6"/><path d="M20 3v6h-6"/></svg>
       </button>
@@ -831,7 +839,7 @@
   </details>
   <details class="atlas-acordeon" id="atlas-plan-det-estado">
     <summary><span class="atlas-hoy-seccion__titulo">📊 Estado actual</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
-    <div class="atlas-plan-det__contenido"><dl id="atlas-plan-det-estado-datos" class="atlas-plan-det__lista" aria-live="polite"></dl><p class="atlas-plan-form__nota">Capacidad, confianza y viabilidad pendientes del motor de entrenamiento.</p></div>
+    <div class="atlas-plan-det__contenido"><dl id="atlas-plan-det-estado-datos" class="atlas-plan-det__lista" aria-live="polite"></dl><p class="atlas-plan-form__nota">Capacidad pendiente de calcular.</p></div>
   </details>
   <details class="atlas-acordeon" id="atlas-plan-det-ritmos">
     <summary><span class="atlas-hoy-seccion__titulo">⏱️ Ritmos</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
@@ -848,8 +856,7 @@
     <p id="atlas-plan-disp-modo" class="atlas-plan-form__nota atlas-plan-det__centrado"></p>
     <div class="atlas-plan-form atlas-plan-det__editor">
       <div id="atlas-plan-disp-dias" class="atlas-plan-form__dias" aria-label="Días disponibles de lunes a domingo"></div>
-      <div id="atlas-plan-disp-limites" class="atlas-plan-form__fila"></div>
-      <p class="atlas-plan-form__nota">Tiempo disponible en minutos (opcional). Los días transcurridos y fuera del plan no se pueden modificar.</p>
+
       <div id="atlas-plan-disp-conflictos"></div>
       <button id="atlas-plan-disp-reset" class="atlas-plan-det__enlace" type="button" hidden>Restablecer disponibilidad habitual</button>
       <p id="atlas-plan-disp-error" class="atlas-plan-error" role="alert"></p>
@@ -858,7 +865,7 @@
         <button id="atlas-plan-disp-guardar" class="atlas-plan-boton" type="button">Guardar</button>
       </div>
     </div>
-    <dl id="atlas-plan-disp-preferencias" class="atlas-plan-det__lista"></dl></div>
+    </div>
   </details>
   <details class="atlas-acordeon" id="atlas-plan-det-ent">
     <summary><span class="atlas-hoy-seccion__titulo">🏃🏻‍♂️ Entrenamientos</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></summary>
@@ -873,7 +880,6 @@
       <div class="atlas-hoy-metrica"><span class="atlas-hoy-metrica__rotulo">Volumen</span><span class="atlas-hoy-metrica__dato">—</span></div>
       <div class="atlas-hoy-metrica"><span class="atlas-hoy-metrica__rotulo" id="atlas-plan-ent-larga">Tirada larga</span><span class="atlas-hoy-metrica__dato">—</span></div>
     </section>
-    <dl id="atlas-plan-ent-datos" class="atlas-plan-det__lista"></dl>
     <div id="atlas-plan-ent-dias" class="atlas-plan__dias" aria-label="Calendario de entrenamientos"></div>
     <p class="atlas-plan-form__nota">Pendiente de generar.</p></div>
   </details>
@@ -933,8 +939,7 @@
         <small id="atlas-plan-error-distancia" class="atlas-plan-error" data-error="distancia"></small>
       </div>
       <div class="atlas-plan-form__campo">
-        <label for="atlas-plan-objetivo-tipo">Objetivo</label>
-        <select id="atlas-plan-objetivo-tipo" required><option value="marca">Marca</option><option value="finalizar">Finalizar</option></select>
+        <label for="atlas-plan-objetivo-tiempo">Objetivo</label>
         <input id="atlas-plan-objetivo-tiempo" type="text" inputmode="text" placeholder="45:00 / 1:35:00" aria-label="Tiempo objetivo" aria-describedby="atlas-plan-error-objetivo">
         <small id="atlas-plan-error-objetivo" class="atlas-plan-error" data-error="objetivo"></small>
       </div>
@@ -951,40 +956,10 @@
         <small id="atlas-plan-error-carrera" class="atlas-plan-error" data-error="carrera"></small>
       </div>
     </div>
-    <div id="atlas-plan-conflicto-principal" class="atlas-plan-form__conflicto" data-conflicto="principal" hidden></div>
     <fieldset class="atlas-plan-form__bloque">
       <legend>Disponibilidad</legend>
       <div id="atlas-plan-dias-disponibles" class="atlas-plan-form__dias" aria-label="Días disponibles de lunes a domingo"></div>
       <small class="atlas-plan-error" id="atlas-plan-error-disponibilidad" data-error="disponibilidad"></small>
-      <div id="atlas-plan-limites" class="atlas-plan-form__limites" hidden>
-        <p class="atlas-plan-form__nota">Tiempo disponible (minutos, opcional)</p>
-        <div id="atlas-plan-limites-dias" class="atlas-plan-form__fila"></div>
-      </div>
-      <div class="atlas-plan-form__campo">
-        <label for="atlas-plan-tirada">Día preferido de tirada larga</label>
-        <select id="atlas-plan-tirada"></select>
-        <small class="atlas-plan-error" data-error="tirada"></small>
-      </div>
-      <label class="atlas-plan-form__check"><input id="atlas-plan-fuerza" type="checkbox"><span>Incluir entrenamiento de fuerza</span></label>
-      <div id="atlas-plan-opciones-fuerza" hidden>
-        <div class="atlas-plan-form__fila">
-          <div class="atlas-plan-form__campo">
-            <label for="atlas-plan-gimnasio">Acceso a gimnasio</label>
-            <select id="atlas-plan-gimnasio"><option value="">Seleccionar</option><option value="si">Sí</option><option value="no">No</option></select>
-            <small class="atlas-plan-error" data-error="gimnasio"></small>
-          </div>
-          <div class="atlas-plan-form__campo">
-            <label for="atlas-plan-pref-fuerza">Día preferido de fuerza</label>
-            <select id="atlas-plan-pref-fuerza"></select>
-            <small class="atlas-plan-error" data-error="pref-fuerza"></small>
-          </div>
-        </div>
-        <div class="atlas-plan-form__campo">
-          <label for="atlas-plan-dobles">Sesiones dobles</label>
-          <select id="atlas-plan-dobles"><option value="sin_preferencia">Sin preferencia</option><option value="evitar">Evitar</option><option value="permitir_si_necesario">Permitir si es necesario</option></select>
-          <small class="atlas-plan-error" data-error="dobles"></small>
-        </div>
-      </div>
     </fieldset>
     <div class="atlas-plan-form__secundarias">
       <div class="atlas-plan-form__cabecera">
@@ -1109,7 +1084,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.140</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.141</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -6857,16 +6832,7 @@ const ATLASPLANDETALLE=(()=>{
     const dur=1+Math.round((Date.parse(cfg.carrera)-Date.parse(cfg.inicio))/86400000);
     filas('det-info-datos',[['📅 Inicio',fecha(cfg.inicio)],['🏁 Carrera',fecha(cfg.carrera)],['⏳ Duración',dur+' días'],['📏 Distancia',num(cfg.distancia_m/1000,4)+' km'],['🎯 Objetivo',objetivo(cfg)],['⏱️ Ritmo objetivo',ritmoObjetivo(cfg)]]);
     filas('det-ritmos-datos',[...['🪫 Recuperación','🟢 Fácil','🔵 Aeróbico','🟠 Umbral','🔴 VO₂ máx.','🔁 Repeticiones','🎯 Específico actual'].map(x=>[x,'—']),['🎯 Ritmo objetivo',ritmoObjetivo(cfg)]]);
-    const p=cfg.preferencias,f=cfg.fuerza;
-    filas('disp-preferencias',[
-      ['Tirada larga',p.tiradaLarga===null?'Sin preferencia':M.DIAS[p.tiradaLarga]],
-      ['Fuerza',f.habilitada?'Sí':'No'],
-      ...(f.habilitada?[
-        ['Día de fuerza',p.fuerza===null?'Sin preferencia':M.DIAS[p.fuerza]],
-        ['Gimnasio',f.gimnasio?'Sí':'No'],
-        ['Dobles sesiones',({evitar:'Evitar',permitir_si_necesario:'Si es necesario',sin_preferencia:'Sin preferencia'})[f.dobles]]
-      ]:[])
-    ]);
+
   }
   function estadoFilas(v,u,pendiente=false){
     const metric=x=>x?.metros!=null?(x.metros>0&&x.metros<5?'< 0,01':num(x.metros/1000))+' km':'—';
@@ -6877,7 +6843,7 @@ const ATLASPLANDETALLE=(()=>{
       ['⏱️ Ritmo umbral',u?.ritmo?ritmo(u.ritmo.segundos_km):'—',u?.ritmo?fecha(u.ritmo.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['❤️ FC umbral',u?.fc?num(u.fc.ppm,0)+' ppm':'—',u?.fc?fecha(u.fc.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['🎯 Objetivo',objetivo(cfg)],
-      ['⚡ Capacidad estimada','—'],['📊 Confianza','—'],['🚦 Viabilidad','—']
+      ['⚡ Capacidad','—']
     ]);
   }
   async function cargarEstado(){
@@ -6886,7 +6852,7 @@ const ATLASPLANDETALLE=(()=>{
     if(token!==serial||!cfg)return;
     estadoFilas(v.status==='fulfilled'?v.value:null,u.status==='fulfilled'?u.value:null);
   }
-  const btn=[],lim=[],fields=[];
+  const btn=[];
   for(let i=0;i<7;i++){
     const b=node('button','atlas-plan-form__dia',['L','M','X','J','V','S','D'][i]);b.type='button';
     b.addEventListener('click',()=>{
@@ -6895,10 +6861,7 @@ const ATLASPLANDETALLE=(()=>{
       if(!draft[i].disponible)draft[i].minutos='';
       representarDisp();
     });el('disp-dias').append(b);btn.push(b);
-    const field=node('div','atlas-plan-form__campo'),label=node('label',null,M.DIAS[i]),input=node('input',null);
-    input.type='number';input.id='atlas-plan-disp-minuto-'+i;input.min='0';input.max='1440';input.step='any';input.placeholder='—';input.inputMode='decimal';label.htmlFor=input.id;
-    input.addEventListener('input',()=>{if(cfg&&!busy){reset=false;draft[i].minutos=input.value;actualizarConflictos();acciones();}});
-    field.append(label,input);el('disp-limites').append(field);lim.push(input);fields.push(field);
+
   }
   function representarSelector(tipo,l){
     const actual=M.lunes(M.hoy());
@@ -6944,7 +6907,7 @@ const ATLASPLANDETALLE=(()=>{
     for(let i=0;i<7;i++){
       const d=dias[i],v=draft[i];btn[i].setAttribute('aria-label',M.DIAS[i]+' '+fecha(d.fecha)+(d.dentro?'':', fuera del plan')+(d.editable?'':', no editable'));
       btn[i].title=M.DIAS[i]+' '+fecha(d.fecha);btn[i].setAttribute('aria-pressed',String(v.disponible));btn[i].disabled=busy||!d.editable;
-      fields[i].hidden=!v.disponible;lim[i].value=v.minutos;lim[i].disabled=busy||!d.editable||!v.disponible;
+
     }
     actualizarConflictos();acciones();
   }
@@ -6952,7 +6915,6 @@ const ATLASPLANDETALLE=(()=>{
     representarSelector('ent',semEnt);
     el('ent-numero').textContent=String(M.numeroSemana(cfg,semEnt));
     el('ent-larga').textContent=M.lunes(cfg.carrera)===semEnt?'Carrera':'Tirada larga';
-    filas('ent-datos',[['Fase','—'],['Tipo de semana','—'],['Duración','—']]);
     const frag=document.createDocumentFragment(),actual=M.hoy();
     for(const d of M.semana(cfg,semEnt,actual)){
       const row=node('section','atlas-plan__dia');row.dataset.dia=d.fecha;
@@ -7012,17 +6974,14 @@ const ATLASPLANDETALLE=(()=>{
   'use strict';
   const M=ATLASPLANCONFIG, el=id=>document.getElementById(id), f=el('atlas-plan-form'), vista=el('atlas-plan'), frame=document.querySelector('.atlas-frame'), tabs=el('atlas-tabs');
   const gestion=el('atlas-plan-gestion'), formulario=el('atlas-plan-formulario'), crearBtn=el('atlas-plan-crear'), activoBtn=el('atlas-plan-activo');
-  const estados=el('atlas-plan-config-estado'), limites=el('atlas-plan-limites-dias'), cards=el('atlas-plan-secundarias');
+  const estados=el('atlas-plan-config-estado'), cards=el('atlas-plan-secundarias');
   const iniciales=['L','M','X','J','V','S','D'];
   const distOpciones=[['','Seleccionar'],['5000','5 km'],['10000','10 km'],['21097.5','Media maratón'],['42195','Maratón']];
-  const objetivoOpciones=[['','Sin objetivo'],['marca','Marca'],['finalizar','Finalizar']];
   const impOpciones=[['','Seleccionar'],['entrenamiento','Entrenamiento'],['test','Test'],['competicion','Competición']];
   let activo=null,base=null,interior=null,modo='crear',ocupado=false,lectura=0,retornoPrincipal=null,firmaInicial='',confirmaciones=new Map();
-  const diasBtn=[],diasInput=[],diasCampo=[];
+  const diasBtn=[];
   const msg=(n,t='')=>{n.textContent=t;};
   function opciones(sel,items){sel.replaceChildren(...items.map(([v,t])=>new Option(t,v)));}
-  const diasOpciones=[['','Sin preferencia'],...M.DIAS.map((d,i)=>[String(i),d])];
-  opciones(el('atlas-plan-tirada'),diasOpciones);opciones(el('atlas-plan-pref-fuerza'),diasOpciones);
   function crearNodo(tag,clase,texto){const n=document.createElement(tag);if(clase)n.className=clase;if(texto!=null)n.textContent=texto;return n;}
   function errorNodo(id){const n=crearNodo('small','atlas-plan-error');n.dataset.error=id;n.id='atlas-plan-error-'+id;return n;}
   function campo(padre,label,id,control,err){
@@ -7035,22 +6994,9 @@ const ATLASPLANDETALLE=(()=>{
     const b=crearNodo('button','atlas-plan-form__dia',iniciales[i]);b.type='button';b.setAttribute('aria-label',M.DIAS[i]);b.setAttribute('aria-pressed','false');
     b.addEventListener('click',()=>{
       if(ocupado||modo==='consulta')return;
-      const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));if(!on)diasInput[i].value='';
-      actualizarDias();actualizarConflictos();
+      const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
     });
     el('atlas-plan-dias-disponibles').append(b);diasBtn.push(b);
-    const n=input('number','—');n.min='1';n.max='1440';n.step='1';n.inputMode='numeric';
-    const c=campo(limites,M.DIAS[i], 'atlas-plan-limite-'+i,n,'dia-'+i);diasCampo.push(c);diasInput.push(n);
-  }
-  function actualizarDias(){
-    let alguno=false;
-    diasBtn.forEach((b,i)=>{const on=b.getAttribute('aria-pressed')==='true';diasCampo[i].hidden=!on;diasInput[i].disabled=!on||modo==='consulta';alguno=alguno||on;});
-    el('atlas-plan-limites').hidden=!alguno;
-  }
-  function objetivoVisible(tipo,tiempo){tiempo.hidden=tipo.value!=='marca';tiempo.disabled=tiempo.hidden||tipo.disabled;}
-  function fuerzaVisible(){
-    const on=el('atlas-plan-fuerza').checked,box=el('atlas-plan-opciones-fuerza');box.hidden=!on;
-    for(const n of box.querySelectorAll('select'))n.disabled=!on||modo==='consulta';
   }
   function secundaria(x){
     const id=x.id,k='sec-'+id+'-',pref='atlas-plan-'+k;
@@ -7063,21 +7009,17 @@ const ATLASPLANDETALLE=(()=>{
     const n=input('text','Nombre de la competición');n.maxLength=160;n.value=x.nombre??'';n.dataset.field='nombre';campo(art,'Nombre',pref+'nombre',n,k+'nombre');
     const row=crearNodo('div','atlas-plan-form__fila');art.append(row);
     const d=select(distOpciones);d.value=x.distancia??'';d.dataset.field='distancia';campo(row,'Distancia',pref+'distancia',d,k+'distancia');
-    const o=select(objetivoOpciones);o.value=x.objetivo?.tipo??'';o.dataset.field='tipo';
-    const c=campo(row,'Objetivo',pref+'tipo',o,k+'objetivo');
-    const t=input('text','45:00 / 1:35:00');t.inputMode='text';t.id=pref+'tiempo';t.dataset.field='tiempo';t.value=x.objetivo?.tiempo??'';t.setAttribute('aria-label','Tiempo objetivo de la carrera secundaria');t.setAttribute('aria-describedby','atlas-plan-error-'+k+'objetivo');c.insertBefore(t,c.lastElementChild);objetivoVisible(o,t);
+    const t=input('text','45:00 / 1:35:00');t.inputMode='text';t.dataset.field='tiempo';t.value=x.objetivo?.tipo==='finalizar'?'Finalizar':x.objetivo?.tiempo??'';campo(row,'Objetivo',pref+'tiempo',t,k+'objetivo');
     const row2=crearNodo('div','atlas-plan-form__fila');art.append(row2);
     const imp=select(impOpciones);imp.value=x.importancia??'';imp.dataset.field='importancia';campo(row2,'Importancia',pref+'importancia',imp,k+'importancia');
     const fecha=input('date');fecha.value=x.fecha??'';fecha.dataset.field='fecha';campo(row2,'Fecha de la carrera',pref+'fecha',fecha,k+'fecha');
-    const conflicto=crearNodo('div','atlas-plan-form__conflicto');conflicto.dataset.conflicto=id;conflicto.hidden=true;art.append(conflicto);
     const pasada=!!base?.secundarias.some(v=>v.id===id&&v.fecha<M.hoy());
     if(pasada){const aviso=crearNodo('p','atlas-plan-form__nota','Carrera ya transcurrida. Se conserva en el historial.');art.append(aviso);}
     if(pasada||modo==='consulta'){for(const n of art.querySelectorAll('input,select,button'))n.disabled=true;quitar.hidden=true;}
     quitar.addEventListener('click',()=>{
       if(ocupado||pasada||modo==='consulta')return;
-      art.remove();numerar();actualizarConflictos();
+      art.remove();numerar();
     });
-    o.addEventListener('change',()=>objetivoVisible(o,t));
     cards.append(art);numerar();return art;
   }
   function numerar(){
@@ -7085,33 +7027,21 @@ const ATLASPLANDETALLE=(()=>{
   }
   function raw(){
     const val=id=>el(id).value;
-    return {nombre:val('atlas-plan-nombre'),distancia:val('atlas-plan-distancia'),objetivo:{tipo:val('atlas-plan-objetivo-tipo'),tiempo:val('atlas-plan-objetivo-tiempo')},inicio:val('atlas-plan-inicio'),carrera:val('atlas-plan-carrera'),
-      disponibilidad:diasBtn.map((b,i)=>({disponible:b.getAttribute('aria-pressed')==='true',minutos:diasInput[i].value})),
-      preferencias:{tiradaLarga:val('atlas-plan-tirada'),fuerza:val('atlas-plan-pref-fuerza')},
-      fuerza:{habilitada:el('atlas-plan-fuerza').checked,gimnasio:val('atlas-plan-gimnasio'),dobles:val('atlas-plan-dobles')},
+    const previo=M.borrador(base), objetivo=(t,opcional=false)=>({tipo:t.trim().toLowerCase()==='finalizar'?'finalizar':opcional&&!t.trim()?'':'marca',tiempo:t});
+    return {nombre:val('atlas-plan-nombre'),distancia:val('atlas-plan-distancia'),objetivo:objetivo(val('atlas-plan-objetivo-tiempo')),inicio:val('atlas-plan-inicio'),carrera:val('atlas-plan-carrera'),
+      disponibilidad:diasBtn.map((b,i)=>({disponible:b.getAttribute('aria-pressed')==='true',minutos:b.getAttribute('aria-pressed')==='true'?previo.disponibilidad[i].minutos:''})),
+      preferencias:previo.preferencias,
+      fuerza:previo.fuerza,
       secundarias:[...cards.querySelectorAll('[data-secundaria]')].map(a=>{
         const v=k=>a.querySelector('[data-field="'+k+'"]').value;
-        return {id:a.dataset.secundaria,nombre:v('nombre'),distancia:v('distancia'),objetivo:{tipo:v('tipo'),tiempo:v('tiempo')},fecha:v('fecha'),importancia:v('importancia')};
+        return {id:a.dataset.secundaria,nombre:v('nombre'),distancia:v('distancia'),objetivo:objetivo(v('tiempo'),true),fecha:v('fecha'),importancia:v('importancia')};
       }),
       confirmaciones:[...confirmaciones.values()].sort((a,b)=>M.claveConfirmacion(a.id,a.fecha).localeCompare(M.claveConfirmacion(b.id,b.fecha)))};
   }
   function actualizarConflictos(){
-    const r=M.analizar(raw(),base),porId=new Map(r.conflictos.map(x=>[x.id,x]));
-    const vigentes=new Set(r.conflictos.map(x=>M.claveConfirmacion(x.id,x.fecha)));
-    // Confirmaciones de fechas pasadas no se reescriben ni se transfieren a otra carrera.
-    for(const c of base?.confirmaciones??[])if(c.fecha<M.hoy())vigentes.add(M.claveConfirmacion(c.id,c.fecha));
-    for(const k of [...confirmaciones.keys()])if(!vigentes.has(k))confirmaciones.delete(k);
-    for(const box of f.querySelectorAll('[data-conflicto]')){
-      const id=box.dataset.conflicto==='principal'?(base?.id??'principal'):box.dataset.conflicto;
-      const conf=porId.get(id);box.replaceChildren();box.hidden=!conf||modo==='consulta';if(box.hidden)continue;
-      const k=M.claveConfirmacion(conf.id,conf.fecha);
-      const p=crearNodo('p',null,'La carrera coincide con '+conf.dia.toLowerCase()+', día no disponible. Cambia la disponibilidad o confirma esta excepción puntual.');
-      const label=crearNodo('label','atlas-plan-form__check'),check=input('checkbox');check.checked=confirmaciones.has(k);check.dataset.confirmacion=k;
-      check.addEventListener('change',()=>{
-        if(check.checked)confirmaciones.set(k,{id:conf.id,fecha:conf.fecha});else confirmaciones.delete(k);
-      });
-      label.append(check,crearNodo('span',null,'Confirmar excepción para esta carrera'));box.append(p,label);
-    }
+    const r=M.analizar(raw(),base);
+    confirmaciones=new Map((base?.confirmaciones??[]).filter(x=>x.fecha<M.hoy()).map(x=>[M.claveConfirmacion(x.id,x.fecha),x]));
+    for(const x of r.conflictos)confirmaciones.set(M.claveConfirmacion(x.id,x.fecha),{id:x.id,fecha:x.fecha});
   }
   // Solo errores junto al campo: la validación formal no se confunde con viabilidad deportiva.
   function errores(lista=[],general=''){
@@ -7132,17 +7062,14 @@ const ATLASPLANDETALLE=(()=>{
   }
   function ponerBorrador(b){
     const v=(id,x)=>el(id).value=x;
-    v('atlas-plan-nombre',b.nombre);v('atlas-plan-distancia',b.distancia);v('atlas-plan-objetivo-tipo',b.objetivo.tipo);v('atlas-plan-objetivo-tiempo',b.objetivo.tiempo);
+    v('atlas-plan-nombre',b.nombre);v('atlas-plan-distancia',b.distancia);v('atlas-plan-objetivo-tiempo',b.objetivo.tipo==='finalizar'?'Finalizar':b.objetivo.tiempo);
     v('atlas-plan-inicio',b.inicio);v('atlas-plan-carrera',b.carrera);
-    diasBtn.forEach((n,i)=>{n.setAttribute('aria-pressed',String(b.disponibilidad[i].disponible));n.disabled=modo==='consulta';diasInput[i].value=b.disponibilidad[i].minutos;});
-    v('atlas-plan-tirada',b.preferencias.tiradaLarga);v('atlas-plan-pref-fuerza',b.preferencias.fuerza);
-    el('atlas-plan-fuerza').checked=b.fuerza.habilitada;v('atlas-plan-gimnasio',b.fuerza.gimnasio);v('atlas-plan-dobles',b.fuerza.dobles);
+    diasBtn.forEach((n,i)=>{n.setAttribute('aria-pressed',String(b.disponibilidad[i].disponible));n.disabled=modo==='consulta';});
     for(const n of f.querySelectorAll('input,select,button'))n.disabled=false;
     el('atlas-plan-inicio').disabled=modo==='consulta'||!!base&&base.inicio<=M.hoy();
     el('atlas-plan-inicio').min=el('atlas-plan-inicio').disabled?b.inicio:M.hoy();el('atlas-plan-carrera').min=M.hoy();
     if(modo==='consulta')for(const n of f.querySelectorAll('input,select,button'))n.disabled=true;
     el('atlas-plan-cancelar').disabled=false;el('atlas-plan-cancelar').textContent=modo==='consulta'?'Atrás':'Cancelar';el('atlas-plan-guardar').hidden=modo==='consulta';
-    objetivoVisible(el('atlas-plan-objetivo-tipo'),el('atlas-plan-objetivo-tiempo'));actualizarDias();fuerzaVisible();
     cards.replaceChildren();for(const x of b.secundarias)secundaria(x);
     confirmaciones=new Map(b.confirmaciones.map(x=>[M.claveConfirmacion(x.id,x.fecha),x]));actualizarConflictos();errores();firmaInicial=JSON.stringify(raw());
   }
@@ -7198,7 +7125,13 @@ const ATLASPLANDETALLE=(()=>{
     }catch(e){msg(estados,e?.codigo==='registro_invalido'?e.message:'No se pudo consultar el plan local. Inténtalo de nuevo.');}
     finally{ocupado=false;crearBtn.disabled=false;activoBtn.disabled=false;}
   }
-  crearBtn.addEventListener('click',()=>void abrirDesdeCalendario('crear'));
+  const menu=el('atlas-plan-menu');
+  function cerrarMenu(){menu.hidden=true;crearBtn.setAttribute('aria-expanded','false');}
+  crearBtn.addEventListener('click',()=>{if(ocupado||interior)return;if(!menu.hidden){cerrarMenu();return;}menu.hidden=false;crearBtn.setAttribute('aria-expanded','true');});
+  el('atlas-plan-menu-crear').addEventListener('click',()=>{cerrarMenu();void abrirDesdeCalendario('crear');});
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!crearBtn.contains(e.target))cerrarMenu();});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){cerrarMenu();crearBtn.focus();}});
+  window.addEventListener('atlas:pestana:abierta',cerrarMenu);
   activoBtn.addEventListener('click',()=>void abrirDesdeCalendario('gestion'));
   el('atlas-plan-editar').addEventListener('click',()=>{if(!ocupado&&base&&ATLASPLANDETALLE.puedeSalir()){ATLASPLANDETALLE.cerrar();abrirFormulario(base,base.carrera<M.hoy());}});
   el('atlas-plan-eliminar').addEventListener('click',async()=>{
@@ -7211,8 +7144,6 @@ const ATLASPLANDETALLE=(()=>{
   });
   for(const id of ['atlas-plan-gestion-volver','atlas-plan-gestion-atras'])el(id).addEventListener('click',()=>{if(!ocupado)volver();});
   for(const id of ['atlas-plan-form-volver','atlas-plan-cancelar'])el(id).addEventListener('click',cancelar);
-  el('atlas-plan-objetivo-tipo').addEventListener('change',()=>objetivoVisible(el('atlas-plan-objetivo-tipo'),el('atlas-plan-objetivo-tiempo')));
-  el('atlas-plan-fuerza').addEventListener('change',fuerzaVisible);
   el('atlas-plan-secundaria-anadir').addEventListener('click',()=>{
     if(ocupado||modo==='consulta')return;
     try{const a=secundaria({id:M.idNuevo(),nombre:'',distancia:'',objetivo:{tipo:'',tiempo:''},fecha:'',importancia:''});actualizarConflictos();a.querySelector('input').focus();}
