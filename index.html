@@ -1109,8 +1109,8 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.137</strong></div>
-      <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.67</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.139</strong></div>
+      <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
   <button id="atlas-ajustes-atras-abajo" class="atlas-atras-inferior" type="button">Atrás</button>
@@ -1557,7 +1557,7 @@
         const confirmado = await ATLASIMPORT.confirmarLote(trabajo, lote);
         return { ...confirmado, peticiones: lote.peticiones ?? null };
       }
-      async function solicitarResumenRapido(desde, hasta) {
+      async function solicitarResumenRapido(desde, hasta, soloVfc = false) {
         const datos = await registroLocal();
         if (!datos) return { estado: "sin_configurar" };
         let respuesta;
@@ -1569,7 +1569,7 @@
             redirect: "error", referrerPolicy: "no-referrer", signal: control.signal,
             headers: { Authorization: "Bearer " + encodeURIComponent(datos.clave),
               "Content-Type": "application/json" },
-            body: JSON.stringify({ desde, hasta }),
+            body: JSON.stringify(soloVfc ? { desde, hasta, soloVfc: true } : { desde, hasta }),
           });
           if (respuesta.status === 404) return { estado: "worker_no_actualizado" };
           if (respuesta.status === 401) return { estado: "no_autorizado" };
@@ -2187,10 +2187,10 @@
           const v = elegir(dato, [
           ["ultimaNoche", "lastNightAvg"], ["mediaSemanal", "weeklyAvg"],
           ["estado", "status"], ["referenciaInferior", "baseline.balancedLow"],
-          ["referenciaSuperior", "baseline.balancedHigh"],
+          ["referenciaSuperior", "baseline.balancedUpper"],
         ]);
           if (!v) return null;
-          const lo=v.referenciaInferior, hi=v.referenciaSuperior??dato.baseline?.balancedUpper;
+          const lo=v.referenciaInferior, hi=v.referenciaSuperior??dato.baseline?.balancedHigh;
           if (typeof lo==='number'&&typeof hi==='number'&&lo>0&&hi>=lo&&hi<=300) v.referenciaSuperior=hi;
           else {delete v.referenciaInferior;delete v.referenciaSuperior;}
           return Object.keys(v).length?v:null;
@@ -2293,7 +2293,12 @@
                 if (corto) {
                   if (!acumulado.has(dia)) acumulado.set(dia, {});
                   const destino = nombreFamilia[familia];
-                  if (!acumulado.get(dia)[destino]) acumulado.get(dia)[destino] = corto;
+                  const anterior = acumulado.get(dia)[destino];
+                  if (!anterior) acumulado.get(dia)[destino] = corto;
+                  else if (familia === "vfc_resumen" && anterior.referenciaSuperior == null && corto.referenciaSuperior != null) {
+                    anterior.referenciaInferior = corto.referenciaInferior;
+                    anterior.referenciaSuperior = corto.referenciaSuperior;
+                  }
                 }
               }
             }
@@ -2317,17 +2322,56 @@
         await guardar(new Map(), [a, b]);
         return true;
       }
-      async function solicitar(a, b) {
-        const r = await ATLASACCESO.solicitarResumenRapido(a, b);
+      async function solicitar(a, b, soloVfc = false) {
+        const r = await ATLASACCESO.solicitarResumenRapido(a, b, soloVfc);
         if (r.estado !== "ok") throw Error(r.estado || "error_garmin");
         if (r.desde !== a || r.hasta !== b || !r.datos || typeof r.datos !== "object") throw Error("respuesta_incoherente");
+        if (soloVfc && !("vfc_resumen" in r.datos)) throw Error("respuesta_incoherente");
         return compactar(r.datos, a, b);
       }
       async function importarVentana(a,b,actualizar){
         if(!actualizar&&await ventanaCompleta(a,b))return {reutilizada:true};
         const porDia=await solicitar(a,b);return guardar(porDia,[a,b],actualizar);
       }
-      return Object.freeze({importarVentana,recuperarAntiguos,diasDeFamilia:(familia,bruto,desde,hasta)=>[...desglosar(bruto,desde,hasta)].filter(([,d])=>!!resumir(familia,d)).map(([dia])=>dia)});
+      // Rectificación puntual: sólo días con VFC medida y sin rango completo.
+      async function repararVfc(hasta, comprobar, progreso) {
+        await recuperarAntiguos("1900-01-01", hasta, true);
+        const pendientes = [];
+        await new Promise((ok, fallo) => {
+          const tx = ATLASDB.almacen("readonly").transaction;
+          const pfx = "historico:resumen:dia:";
+          const req = tx.objectStore("registros").openCursor(IDBKeyRange.bound(pfx, pfx + "\uffff"));
+          req.onsuccess = () => {
+            const c = req.result; if (!c) return;
+            const d = c.value?.datos, v = d?.vfc;
+            if (diaValido(d?.dia) && d.dia <= hasta && typeof v?.ultimaNoche === "number" && v.ultimaNoche > 0 &&
+                !(typeof v.referenciaInferior === "number" && typeof v.referenciaSuperior === "number" && v.referenciaInferior > 0 && v.referenciaSuperior >= v.referenciaInferior && v.referenciaSuperior <= 300)) pendientes.push(d.dia);
+            c.continue();
+          };
+          tx.oncomplete = ok; tx.onabort = () => fallo(tx.error || Error("lectura_fallida"));
+        });
+        pendientes.sort();
+        let faltan = 0;
+        for (let i = 0; i < pendientes.length;) {
+          comprobar();
+          const a = pendientes[i], dias = new Set([a]); i++;
+          while (i < pendientes.length && pendientes[i] <= sumar(a, 6)) dias.add(pendientes[i++]);
+          const b = [...dias].at(-1);
+          progreso("Rango VFC");
+          const datos = await solicitar(a, b, true), rangos = new Map();
+          for (const [dia, d] of datos) if (dias.has(dia) && d.vfc?.referenciaSuperior != null) {
+            rangos.set(dia, {vfc:{referenciaInferior:d.vfc.referenciaInferior, referenciaSuperior:d.vfc.referenciaSuperior}});
+          }
+          await guardar(rangos);
+          for (const dia of dias) {
+            const v = (await ATLASDB.leer(claveDia(dia)))?.datos?.vfc;
+            if (!(typeof v?.referenciaInferior === "number" && typeof v?.referenciaSuperior === "number" && v.referenciaInferior > 0 && v.referenciaSuperior >= v.referenciaInferior && v.referenciaSuperior <= 300)) faltan++;
+          }
+        }
+        comprobar();
+        return faltan;
+      }
+      return Object.freeze({importarVentana,recuperarAntiguos,repararVfc,diasDeFamilia:(familia,bruto,desde,hasta)=>[...desglosar(bruto,desde,hasta)].filter(([,d])=>!!resumir(familia,d)).map(([dia])=>dia)});
     })();
 
     // ATLAS 5.4 — Actualización incremental voluntaria: actividad reciente + 7 días
@@ -2682,8 +2726,8 @@
     const baseMin = numeroNoNegativo(vfc?.referenciaInferior,300);
     const baseMax = numeroNoNegativo(vfc?.referenciaSuperior,300);
     ponerMetrica("vfc", ultimaNoche===null?null:[[String(Math.round(ultimaNoche)),false],[" ms",true]],
-      ultimaNoche===null ? "Sin datos" : baseMin!==null && baseMax!==null && baseMin<=baseMax
-        ? Math.round(baseMin)+"–"+Math.round(baseMax) : "Última noche");
+      ultimaNoche===null ? "Sin datos" : baseMin!==null && baseMin>0 && baseMax!==null && baseMin<=baseMax
+        ? "Rango: "+Math.round(baseMin)+"–"+Math.round(baseMax) : "Última noche");
     const fc = numeroNoNegativo(salud?.fcReposo,240);
     const fcPasados=[fc,...otros.map(x=>numeroNoNegativo(x?.salud?.fcReposo,240))]
       .filter(x=>x!==null);
@@ -5865,10 +5909,14 @@ const ATLASMOTOR=(()=>{
            catch(e){if(!cuota(e)||pausa)throw e;const intentos=(control.intentos??0)+1;control={pausado:false,intentos,reintentarDesde:Date.now()+esperaCuota(intentos)};await meta('historico_control',control);}
          }
        }else await incremental();
-       estado=window.ATLASperfilParcial?'parcial':'completado';if(window.ATLASperfilParcial)aviso('Algunos campos de Perfil no se han confirmado. Los datos guardados se conservan.');
+       let vfcPendiente=false;
+       try{vfcPendiente=(await ATLASRAPIDO.repararVfc(hoy(),comprobar,progreso))>0;}catch(e){if(pausa||e.message==='pausado')throw e;vfcPendiente=true;}
+       estado=vfcPendiente||window.ATLASperfilParcial?'parcial':'completado';
+       if(vfcPendiente)aviso('Rango VFC pendiente de recuperar. Se conservan los datos guardados.');
+       else if(window.ATLASperfilParcial)aviso('Algunos campos de Perfil no se han confirmado. Los datos guardados se conservan.');
        await meta('ultima_'+(modo==='historico'?'importacion':'sync'),{instante:Date.now()});
        return {estado};
-     }catch(e){estado=pausa||e.message==='pausado'?'detenido':'parcial';if(modo==='historico'&&estado==='detenido')await meta('historico_control',{...(await leer(M+'historico_control')),pausado:true});if(autorizado&&!pausa&&!vistasIntentadas&&!fatal(e))try{await vistas();}catch{}aviso(estado==='detenido'?'':e.message==='worker_no_actualizado'?'Actualiza el Worker a v0.67 y vuelve a intentarlo.':/limite|cuota/i.test(e.message)?'Garmin ha limitado las consultas. Inténtalo más tarde; se conserva el avance.':'Sincronización incompleta. Puedes continuar; los datos guardados se conservan.');return {estado,motivo:String(e.message??'error')};}
+     }catch(e){estado=pausa||e.message==='pausado'?'detenido':'parcial';if(modo==='historico'&&estado==='detenido')await meta('historico_control',{...(await leer(M+'historico_control')),pausado:true});if(autorizado&&!pausa&&!vistasIntentadas&&!fatal(e))try{await vistas();}catch{}aviso(estado==='detenido'?'':e.message==='worker_no_actualizado'?'Actualiza el Worker a v0.68 y vuelve a intentarlo.':/limite|cuota/i.test(e.message)?'Garmin ha limitado las consultas. Inténtalo más tarde; se conserva el avance.':'Sincronización incompleta. Puedes continuar; los datos guardados se conservan.');return {estado,motivo:String(e.message??'error')};}
      finally{
        activo=null;promesa=null;controls.forEach(b=>b.disabled=false);circulares.forEach(b=>b.classList.remove('is-loading'));el('atlas-sync-pausar').hidden=true;el('atlas-sync-trabajo').hidden=true;
        try{await mostrarEstado();}catch{}window.dispatchEvent(new Event('atlas:sincronizacion:fin'));window.dispatchEvent(new Event('atlas:marcas:actualizadas'));
