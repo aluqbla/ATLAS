@@ -1084,7 +1084,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.145</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.146</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -6573,7 +6573,91 @@ const ATLASTRAINING = (() => {
     const perfil=await ATLASDB.leer('vista:perfil:actual').catch(()=>null);
     return ritmos(estado,cap,umbrales,perfil?.datos?.zonas_fc,config);
   }
-  return Object.freeze({evaluar,estadoLocal,capacidad,capacidadLocal,ritmos,ritmosLocal});
+  // 6.2.5. Evaluación consultiva a fecha de lectura. Sin generar sesiones ni guardar cambios.
+  function viabilidad(e,cap,c){
+    const M=ATLASPLANCONFIG,d=c.distancia_m,i=distancias.indexOf(d),hoy=e?.fecha;
+    const salida=(nivel,motivo,alternativa=null)=>({nivel,motivo,alternativa});
+    const duda=texto=>salida('Indeterminado',texto);
+    const marca=c.objetivo.tipo==='marca',meta=marca?c.objetivo.segundos:null;
+    const datos={};
+    function resultado(fin,tiempo){
+      const elegido=marca?tiempo:fin;
+      return {...elegido,finalizar:fin,marca:marca?tiempo:null,datos};
+    }
+    function ambos(x){return resultado(x,x);}
+    if(i<0||!M.dia(hoy)||!M.dia(c.inicio)||!M.dia(c.carrera)||c.inicio>=c.carrera||hoy>c.carrera)
+      return ambos(duda(hoy>c.carrera?'La carrera ya ha pasado.':'Faltan datos válidos del plan.'));
+    const inicio=hoy>c.inicio?hoy:c.inicio;
+    // Margen favorable: reservar solo el extremo corto de la puesta a punto canónica.
+    const corte=M.sumar(c.carrera,-[5,7,10,14][i]);
+    const dias=(Date.parse(c.carrera)-Date.parse(inicio))/86400000;
+    let disponibles=0,ventanas=0,ultimo=null;
+    for(let l=M.lunes(inicio);l&&l<c.carrera;l=M.sumar(l,7)){
+      for(const x of M.semana(c,l,hoy)){
+        if(!x.dentro||!x.disponible||x.fecha<inicio||x.fecha>=c.carrera)continue;
+        disponibles++;
+        // Solo una oportunidad de progresar por siete días, sin asignar entrenamientos.
+        if(x.fecha<corte&&(!ultimo||x.fecha>=M.sumar(ultimo,7))){ventanas++;ultimo=x.fecha;}
+      }
+    }
+    const v=e.volumen,largas=e.maxima?.historico??[],actual=e.maxima?.recientes??[];
+    const pico=Math.max(0,...largas.map(x=>x.metros)),reciente=Math.max(0,...actual.map(x=>x.metros));
+    const a=cap?.resultados?.find(x=>x.distancia_m===d),base=a?.base;
+    const medido=positivo(a?.segundos)&&!a.extrapolada&&base?.distancia===d&&base.fecha>=sumar(hoy,-28);
+    const referencia=Math.min(d,[10000,12000,18000,26000][i]);
+    const frecuencia=v?.frecuencia??0;
+    const limitada=dias>=7&&disponibles*7<dias*frecuencia;
+    const irregular=v?.semanasSinCarrera?.length>0||e.tendencia?.diferencia_m<0&&e.anterior?.frecuencia>frecuencia;
+    const r=e.recuperacion, carga=r?.carga;
+    // Requerir coincidencia de carga alta, predisposición baja y VFC semanal bajo su rango.
+    const f=r?.hoy?.vfc;
+    const fatiga=!!(carga?.fecha===hoy&&['HIGH','VERY_HIGH'].includes(carga.estado)&&r.predisposicion?.fecha===hoy&&
+      positivo(r.predisposicion.puntuacion)&&r.predisposicion.puntuacion<50&&positivo(f?.mediaSemanal)&&f.mediaSemanal<f.referenciaInferior);
+    let alcance=reciente;
+    for(let j=0;j<ventanas&&alcance<referencia&&alcance>0;j++)alcance+=Math.min(2000,alcance*.1);
+    const brecha=marca&&positivo(a?.segundos)?a.segundos-meta:null;
+    Object.assign(datos,{dias,disponibles,ventanas,referencia_m:referencia,pico_m:pico,reciente_m:reciente,alcanceOrientativo_m:alcance,limitada,irregular,fatiga,brecha_s:brecha});
+    const formato=m=>(m/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+' km';
+    const plazo=ventanas?'Quedan '+ventanas+(ventanas===1?' oportunidad semanal':' oportunidades semanales')+' antes de la puesta a punto.':'Ya no queda margen de progresión antes de la puesta a punto.';
+    const aplazar='Valora una fecha posterior.';
+    const insuficiente=!v||v.semanasCompletas<4||!positivo(v.metros)||!reciente;
+    let fin;
+    if(insuficiente&&!medido)fin=duda('Falta una referencia reciente de carrera o de volumen semanal.');
+    else if(!disponibles&&!medido&&pico<referencia&&e.contraste?.semanasCompletas===8)
+      fin=salida('Inviable','Sin días de preparación y con una máxima de '+formato(pico)+' en ocho semanas.',aplazar);
+    else if(!medido&&reciente<referencia&&pico<referencia&&alcance<referencia)
+      fin=salida('Poco viable','Máxima reciente de '+formato(reciente)+'. '+plazo,aplazar);
+    else if(!medido&&(reciente<referencia||v.metros<referencia||irregular||fatiga||limitada&&reciente<d))
+      fin=salida('Ambicioso',reciente<referencia?'Máxima reciente de '+formato(reciente)+' frente a '+formato(referencia)+' de referencia orientativa.':fatiga?'Carga alta y recuperación limitada.':irregular?'La continuidad reciente ha disminuido.':v.metros<referencia?'El volumen habitual es reducido para la distancia.':'La disponibilidad baja respecto a tu frecuencia habitual.');
+    else fin=salida('Realista',medido?'Ya has cubierto la distancia recientemente.':'Las tiradas y el volumen reciente respaldan finalizar.');
+    if(!marca)return resultado(fin,null);
+    const alternativa=fin.nivel==='Realista'?'Valora priorizar finalizar.':'Valora ampliar el plazo.';
+    let tiempo;
+    // Mismo límite de plausibilidad que el validador de esfuerzos FIT.
+    if(positivo(meta)&&meta<d/13)tiempo=salida('Inviable','El tiempo queda fuera del rango de velocidad admitido por ATLAS.','Revisa la marca introducida.');
+    else if(fin.nivel==='Inviable'||fin.nivel==='Indeterminado')tiempo=fin;
+    else if(!positivo(meta)||brecha===null||!base||base.fuente==='umbral_proxy')
+      tiempo=duda('Falta un esfuerzo reciente comparable para valorar la marca.');
+    else if(fin.nivel==='Poco viable')tiempo=fin;
+    else if(brecha<=0&&medido)
+      tiempo=salida('Realista','Un esfuerzo reciente en la distancia ya respalda la marca.');
+    else {
+      // Un parcial lento no acredita un límite. Contrastar con umbral y pronóstico fechados.
+      const g=a.garmin,pron=g?.fecha>=sumar(hoy,-56)&&g.fecha<=hoy?positivo(g.valor):null;
+      const contrastes=[positivo(a.contrasteUmbral),pron].filter(Boolean);
+      const exigente=brecha>0&&contrastes.length>0&&contrastes.every(s=>s>meta);
+      const salto=exigente&&distancias.some(m=>m<d&&cap.resultados.some(x=>x.distancia_m===m&&positivo(x.segundos)&&meta/d<x.segundos/m&&!x.extrapolada));
+      const margen=M.mostrarTiempo(Math.abs(brecha));
+      if(brecha>0&&!contrastes.length&&!medido)tiempo=duda('Falta otra referencia para contrastar la mejora solicitada.');
+      else if(exigente&&(!ventanas||salto||limitada||irregular||fatiga||fin.nivel==='Ambicioso'))
+        tiempo=salida('Poco viable','La marca exige mejorar '+margen+' respecto a la referencia actual y supera los contrastes disponibles. '+(salto?'Exige correr más rápido que en una distancia menor.':!ventanas?plazo:fin.nivel==='Ambicioso'?fin.motivo:limitada?'Dispones de menos días de los habituales.':fatiga?'La recuperación es limitada.':'Ha bajado la continuidad.'),alternativa);
+      else if(brecha>0||fin.nivel==='Ambicioso'||a.extrapolada&&base.distancia<d||fatiga||limitada||irregular||cap.lecturaParcial)
+        tiempo=salida('Ambicioso',fin.nivel==='Ambicioso'?fin.motivo:brecha>0?'La marca mejora en '+margen+' la referencia actual.':a.extrapolada&&base.distancia<d?'La velocidad estimada procede de una distancia menor. Falta confirmar la resistencia a ese ritmo.':fatiga?'La recuperación es limitada.':limitada?'Dispones de menos días de los habituales.':irregular?'Ha bajado la continuidad.':'Las referencias son parciales.');
+      else tiempo=salida('Realista','El rendimiento reciente y la resistencia respaldan el objetivo.');
+    }
+    return resultado(fin,tiempo);
+  }
+  return Object.freeze({evaluar,estadoLocal,capacidad,capacidadLocal,ritmos,ritmosLocal,viabilidad});
 })();
 </script>
 
@@ -6952,8 +7036,16 @@ const ATLASPLANDETALLE=(()=>{
   }
   function estadoFilas(v,u,pendiente=false,c=null){
     const estimacion=c?.resultados.find(x=>x.distancia_m===cfg.distancia_m);
+    const juicio=pendiente?null:ATLASTRAINING.viabilidad(v,c,cfg);
+    const color={'Realista':'🟢','Ambicioso':'🔵','Poco viable':'🟠','Inviable':'🔴','Indeterminado':'⚪'};
     const aviso=el('det-capacidad-nota');
-    aviso.textContent=estimacion?.segundos!=null?[estimacion.estado,estimacion.resistencia==='distancia_no_acreditada'?'Resistencia para la distancia aún no acreditada en las últimas 8 semanas.':'',c.lecturaParcial?'Datos parciales.':''].filter(Boolean).join('. ') : pendiente?'':'Capacidad sin evidencia suficiente.';
+    aviso.textContent='';
+    if(juicio){
+      const nota=juicio.nivel==='Realista'?'':[juicio.motivo,juicio.alternativa].filter(Boolean).join(' ');
+      const partes=[estimacion?.segundos!=null?estimacion.estado:null,c?.lecturaParcial?'Datos parciales':null];
+      if(estimacion?.resistencia==='distancia_no_acreditada'&&juicio.nivel==='Realista')partes.push('Distancia sin acreditar en las últimas ocho semanas');
+      aviso.textContent=[partes.filter(Boolean).map(x=>x+'.').join(' '),nota].filter(Boolean).join(' ');
+    }
     aviso.hidden=!aviso.textContent;
     const metric=x=>x?.metros!=null?(x.metros>0&&x.metros<5?'< 0,01':num(x.metros/1000))+' km':'—';
     const nota=x=>pendiente?'Lectura pendiente':x?.estado||(!x?'Sin datos':'');
@@ -6963,7 +7055,8 @@ const ATLASPLANDETALLE=(()=>{
       ['⏱️ Ritmo umbral',u?.ritmo?ritmo(u.ritmo.segundos_km):'—',u?.ritmo?fecha(u.ritmo.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['❤️ FC umbral',u?.fc?num(u.fc.ppm,0)+' ppm':'—',u?.fc?fecha(u.fc.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['🎯 Objetivo',objetivo(cfg)],
-      ['⚡ Capacidad',estimacion?.segundos!=null?M.mostrarTiempo(estimacion.segundos):'—']
+      ['⚡ Capacidad',estimacion?.segundos!=null?M.mostrarTiempo(estimacion.segundos):'—'],
+      ['Viabilidad',juicio?color[juicio.nivel]+' '+juicio.nivel:'—']
     ]);
   }
   async function cargarEstado(){
@@ -7074,7 +7167,7 @@ const ATLASPLANDETALLE=(()=>{
     busy=true;representarDisp();let fallo='';
     try{
       const nuevo=await M.guardarSemana(cfg.id,cfg.revision,semDisp,draft,[...confirmaciones.values()],reset);
-      cfg=nuevo;notificar?.(nuevo);cargarSemana();
+      cfg=nuevo;notificar?.(nuevo);cargarSemana();void cargarEstado();
     }catch(e){fallo=e?.errores?.map(x=>x.mensaje).join(' ')||e?.codigo&&e.message||'No se pudo guardar. Se conserva el borrador.';}
     finally{busy=false;representarDisp();if(fallo)el('disp-error').textContent=fallo;}
   });
