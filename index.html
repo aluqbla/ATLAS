@@ -1084,7 +1084,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.144</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.145</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -6552,24 +6552,22 @@ const ATLASTRAINING = (() => {
     const carrera=d=>{const x=cap?.resultados?.find(x=>x.distancia_m===d);return positivo(x?.segundos)?{...rango(x.segundos*1000/d,x.segundos*1000/d),estado:x.estado,resistencia:x.resistencia}:null;};
     const carreras=Object.fromEntries(distancias.map(d=>[d,carrera(d)]));
     const objetivo=config?.objetivo?.tipo==='marca'&&positivo(config.objetivo.segundos)&&distancias.includes(config.distancia_m)?rango(config.objetivo.segundos*1000/config.distancia_m,config.objetivo.segundos*1000/config.distancia_m):null;
-    let recuperacion=null,facil=null,aerobico=null,tempo=null,umbral=null,contrasteFacil=null;
+    // Coeficientes de velocidad umbral aprobados; no son las zonas de Perfil.
+    const porVelocidad=(bajo,alto)=>t?rango(t*100/alto,t*100/bajo):null;
+    const recuperacion=porVelocidad(65,75),facil=porVelocidad(75,82),aerobico=porVelocidad(82,90),tempo=porVelocidad(90,95),umbral=porVelocidad(95,100),vo2=porVelocidad(105,115);
+    let contrasteFacil=null,contrasteZonas=null;
     if(t){
-      const [a,b,c,d]=window.ATLAScortesRitmo(t),medio=Math.round((a+b)/2);
-      recuperacion={min:a+1,max:null}; facil=rango(b,a); aerobico=rango(c,medio);
-      // Tempo: tramo rápido de Z3, estrictamente más lento que umbral.
-      tempo=rango(c,Math.round((c+b-1)/2)); umbral=rango(Math.round(t),Math.round(t));
+      const [a,b,c]=window.ATLAScortesRitmo(t);
+      contrasteZonas={recuperacion:recuperacion.min>a,facil:facil.min>=b&&facil.max<=a,aerobico:aerobico.min>=c&&aerobico.max<=a};
       const pisos=zonasFC?.estado==='ok'?zonasFC.pisos:null;
       if(Array.isArray(pisos)&&pisos.length===5&&pisos.every((x,i)=>positivo(x)&&(!i||x>pisos[i-1]))){
         const muestras=(estado.semanas??[]).slice(-4).flatMap(w=>w.carreras).filter(x=>positivo(x.metros)&&positivo(x.segundos)&&x.segundos>=1200&&x.fcMedia>=pisos[1]&&x.fcMedia<pisos[2]&&typeof x.efectoAnaerobico==='number'&&x.efectoAnaerobico>=0&&x.efectoAnaerobico<1).map(x=>x.segundos*1000/x.metros);
-        if(muestras.length>=3){const p=mediana(muestras);contrasteFacil={muestras:muestras.length,segundos_km:Math.round(p),coherente:p>=b&&p<=a};}
+        if(muestras.length>=3){const p=mediana(muestras);contrasteFacil={muestras:muestras.length,segundos_km:Math.round(p),coherente:p>=facil.min&&p<=facil.max};}
       }
     }
-    const p5=carreras[5000]?.min,p10=carreras[10000]?.min;
-    // Referencias por duración: intervalos largos (equivalentes 5–10K), cortos VO2 (3–5K).
-    // No acelerar por objetivo ni VO2 Garmin; no asumir que estos esfuerzos son máximos.
-    const intervalos=p5&&p10&&p5<=p10&&(!t||p10<=t)?rango(p5,p10):null;
-    const vo2=p5&&(!t||p5<t)?rango(p5*Math.pow(3000/5000,.06),p5):null;
-    return {recuperacion,facil,aerobico,tempo,umbral,intervalos,vo2,carreras,objetivo,contrasteFacil,especifico:carreras[config?.distancia_m]??null};
+    // Sin ritmo genérico de intervalos: la intensidad depende de su finalidad.
+    // Sin umbral vigente, conservar las referencias de carrera y recurrir a FC/esfuerzo.
+    return {recuperacion,facil,aerobico,tempo,umbral,vo2,carreras,objetivo,contrasteFacil,contrasteZonas,fuente:t?'umbral':'sin_umbral',especifico:carreras[config?.distancia_m]??null};
   }
   async function ritmosLocal(estado,cap,umbrales,config){
     const perfil=await ATLASDB.leer('vista:perfil:actual').catch(()=>null);
@@ -6944,12 +6942,12 @@ const ATLASPLANDETALLE=(()=>{
   function ritmosFilas(r,pendiente=false){
     const formato=x=>!x?'—':x.max===null?'≥ '+ritmo(x.min):x.min===x.max?ritmo(x.min):ritmo(x.min).replace(' min/km','')+'–'+ritmo(x.max);
     filas('det-ritmos-datos',[
-      ...[['🪫 Recuperación','recuperacion'],['🟢 Fácil','facil'],['🔵 Aeróbico','aerobico'],['🟡 Tempo','tempo'],['🟠 Umbral','umbral'],['🔁 Intervalos','intervalos'],['🔴 VO₂ máx.','vo2']].map(([l,k])=>[l,formato(r?.[k]),!pendiente&&!r?.[k]?(k==='recuperacion'||k==='facil'||k==='aerobico'?'FC / esfuerzo cómodo':'Sin referencia fiable'):'']),
+      ...[['🪫 Recuperación','recuperacion'],['🟢 Fácil','facil'],['🔵 Aeróbico','aerobico'],['🟡 Tempo','tempo'],['🟠 Umbral','umbral'],['🔴 VO₂ máx.','vo2']].map(([l,k])=>[l,formato(r?.[k]),!pendiente&&!r?.[k]?(k==='recuperacion'||k==='facil'||k==='aerobico'?'FC / esfuerzo cómodo':'FC / esfuerzo según intensidad'):'']),
       ...[[5000,'5K'],[10000,'10K'],[21097.5,'Media maratón'],[42195,'Maratón']].map(([d,l])=>['🏁 '+l,formato(r?.carreras[d]),r?.carreras[d]?.estado]),
       ['🎯 Ritmo objetivo',ritmoObjetivo(cfg)]
     ]);
     const nota=el('det-ritmos-nota');
-    nota.textContent=pendiente?'':r?['Ritmos orientativos según capacidad actual.',r.contrasteFacil&&!r.contrasteFacil.coherente?'Rodajes observados fuera del rango fácil; contrastar con FC y sensaciones.':''].filter(Boolean).join(' '):'Sin referencias suficientes.';
+    nota.textContent=pendiente?'':r?[r.fuente==='umbral'?'Ritmos de entrenamiento orientativos según umbral. VO₂ máx. provisional; series según finalidad.':'Sin umbral vigente: utilizar FC y esfuerzo.',r.contrasteZonas&&Object.values(r.contrasteZonas).some(x=>!x)?'Los rangos no equivalen a las zonas de Perfil; contrastar con FC y sensaciones.':'',r.contrasteFacil&&!r.contrasteFacil.coherente?'Rodajes observados fuera del rango fácil.':''].filter(Boolean).join(' '):'Sin referencias suficientes.';
     nota.hidden=!nota.textContent;
   }
   function estadoFilas(v,u,pendiente=false,c=null){
