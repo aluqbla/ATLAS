@@ -1084,7 +1084,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.146</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.148</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -6628,7 +6628,7 @@ const ATLASTRAINING = (() => {
     else if(!medido&&reciente<referencia&&pico<referencia&&alcance<referencia)
       fin=salida('Poco viable','Máxima reciente de '+formato(reciente)+'. '+plazo,aplazar);
     else if(!medido&&(reciente<referencia||v.metros<referencia||irregular||fatiga||limitada&&reciente<d))
-      fin=salida('Ambicioso',reciente<referencia?'Máxima reciente de '+formato(reciente)+' frente a '+formato(referencia)+' de referencia orientativa.':fatiga?'Carga alta y recuperación limitada.':irregular?'La continuidad reciente ha disminuido.':v.metros<referencia?'El volumen habitual es reducido para la distancia.':'La disponibilidad baja respecto a tu frecuencia habitual.');
+      fin=salida('Ambicioso',reciente<referencia?'Falta desarrollar resistencia específica para la distancia.':fatiga?'Carga alta y recuperación limitada.':irregular?'La continuidad reciente ha disminuido.':v.metros<referencia?'El volumen habitual es reducido para la distancia.':'La disponibilidad baja respecto a tu frecuencia habitual.');
     else fin=salida('Realista',medido?'Ya has cubierto la distancia recientemente.':'Las tiradas y el volumen reciente respaldan finalizar.');
     if(!marca)return resultado(fin,null);
     const alternativa=fin.nivel==='Realista'?'Valora priorizar finalizar.':'Valora ampliar el plazo.';
@@ -6648,7 +6648,25 @@ const ATLASTRAINING = (() => {
       const exigente=brecha>0&&contrastes.length>0&&contrastes.every(s=>s>meta);
       const salto=exigente&&distancias.some(m=>m<d&&cap.resultados.some(x=>x.distancia_m===m&&positivo(x.segundos)&&meta/d<x.segundos/m&&!x.extrapolada));
       const margen=M.mostrarTiempo(Math.abs(brecha));
-      if(brecha>0&&!contrastes.length&&!medido)tiempo=duda('Falta otra referencia para contrastar la mejora solicitada.');
+      // 6.2.6. Margen orientativo por semanas útiles, sin redondear para clasificar.
+      const limite=Math.min(10,ventanas*.5),extremo=Math.max(15,2*limite);
+      const supera=(seg,p)=>100*(seg-meta)>p*seg;
+      const mejora=100*brecha/a.segundos;
+      Object.assign(datos,{mejora_pct:mejora,margen_pct:limite});
+      const porcentaje=n=>n.toLocaleString('es-ES',{maximumFractionDigits:2})+' %';
+      const detalle='La mejora exigida ('+porcentaje(mejora)+') supera el margen orientativo ('+porcentaje(limite)+') para el plazo disponible.';
+      // Un esfuerzo más rápido dentro de la ventana de ocho semanas también cuenta como contraste.
+      const previo=positivo(a.observado?.segundos);
+      if(contrastes.length&&previo&&Math.round(previo)<a.segundos)contrastes.push(Math.round(previo));
+      if(brecha>0&&!contrastes.length&&(!medido||supera(a.segundos,limite)))
+        tiempo=duda('Falta otra referencia para contrastar la mejora solicitada.');
+      else if(supera(a.segundos,limite)){
+        if(!contrastes.every(s=>supera(s,limite)))
+          tiempo=duda('Las referencias disponibles discrepan sobre la mejora necesaria.');
+        else if(medido&&!cap.lecturaParcial&&supera(a.segundos,extremo)&&contrastes.every(s=>supera(s,extremo)))
+          tiempo=salida('Inviable',detalle,alternativa);
+        else tiempo=salida('Poco viable',detalle,alternativa);
+      }
       else if(exigente&&(!ventanas||salto||limitada||irregular||fatiga||fin.nivel==='Ambicioso'))
         tiempo=salida('Poco viable','La marca exige mejorar '+margen+' respecto a la referencia actual y supera los contrastes disponibles. '+(salto?'Exige correr más rápido que en una distancia menor.':!ventanas?plazo:fin.nivel==='Ambicioso'?fin.motivo:limitada?'Dispones de menos días de los habituales.':fatiga?'La recuperación es limitada.':'Ha bajado la continuidad.'),alternativa);
       else if(brecha>0||fin.nivel==='Ambicioso'||a.extrapolada&&base.distancia<d||fatiga||limitada||irregular||cap.lecturaParcial)
@@ -7041,7 +7059,9 @@ const ATLASPLANDETALLE=(()=>{
     const aviso=el('det-capacidad-nota');
     aviso.textContent='';
     if(juicio){
-      const nota=juicio.nivel==='Realista'?'':[juicio.motivo,juicio.alternativa].filter(Boolean).join(' ');
+      const {brecha_s,reciente_m,referencia_m}=juicio.datos;
+      const explicarMaraton=cfg.distancia_m===42195&&juicio.nivel==='Ambicioso'&&reciente_m<referencia_m&&Number.isFinite(brecha_s)&&brecha_s<=0;
+      const nota=explicarMaraton?'La velocidad estimada es suficiente para el objetivo, aunque falta desarrollar resistencia específica para maratón.':juicio.nivel==='Realista'?'':[juicio.motivo,juicio.alternativa].filter(Boolean).join(' ');
       const partes=[estimacion?.segundos!=null?estimacion.estado:null,c?.lecturaParcial?'Datos parciales':null];
       if(estimacion?.resistencia==='distancia_no_acreditada'&&juicio.nivel==='Realista')partes.push('Distancia sin acreditar en las últimas ocho semanas');
       aviso.textContent=[partes.filter(Boolean).map(x=>x+'.').join(' '),nota].filter(Boolean).join(' ');
@@ -7056,7 +7076,7 @@ const ATLASPLANDETALLE=(()=>{
       ['❤️ FC umbral',u?.fc?num(u.fc.ppm,0)+' ppm':'—',u?.fc?fecha(u.fc.fecha):pendiente?'Lectura pendiente':'Sin datos'],
       ['🎯 Objetivo',objetivo(cfg)],
       ['⚡ Capacidad',estimacion?.segundos!=null?M.mostrarTiempo(estimacion.segundos):'—'],
-      ['Viabilidad',juicio?color[juicio.nivel]+' '+juicio.nivel:'—']
+      ['🚦 Viabilidad',juicio?color[juicio.nivel]+' '+juicio.nivel:'—']
     ]);
   }
   async function cargarEstado(){
