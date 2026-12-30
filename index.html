@@ -1076,7 +1076,10 @@
       <div class="atlas-ajustes__fila"><span>Días con salud</span><strong id="atlas-base-salud">—</strong></div>
       <p class="atlas-ajustes__dato" id="atlas-base-periodo"></p>
       <p class="atlas-ajustes__dato" id="atlas-base-ultima"></p>
-      <button id="atlas-exportar-json" type="button">Exportar datos en JSON</button>
+      <button id="atlas-trasladar" type="button">Importar histórico desde JSON</button>
+      <input id="atlas-copia-local" type="file" accept=".json,application/json" hidden>
+      <p id="atlas-traslado-estado" class="estado" role="status"></p>
+      <button id="atlas-exportar-json"  type="button">Exportar datos en JSON</button>
       <p id="atlas-exportar-estado" class="estado" role="status"></p>
       <small>Copia privada, sin credenciales.</small>
     </div>
@@ -1084,7 +1087,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.168</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.169</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -5593,8 +5596,8 @@ const ATLASMOTOR=(()=>{
  const diasEntre=(a,b)=>a>b?0:Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)+1;
  const cuota=e=>/limite_garmin|cuota/i.test(e?.message??'');
  const esperaCuota=n=>Math.min(3600000,900000*2**Math.min(2,Math.max(0,n-1)));
- async function esperarCuota(hasta){
-   while(Date.now()<hasta){comprobar();progreso('Garmin: reintento automático',Math.ceil((hasta-Date.now())/60000)+' min');await new Promise(r=>setTimeout(r,Math.min(1000,Math.max(0,hasta-Date.now()))));}
+ async function esperarCuota(hasta,motivo='cuota'){
+   while(Date.now()<hasta){comprobar();progreso(motivo==='cuota'?'Límite de Garmin · reanudación automática':'Reconexión automática',hasta-Date.now()>60000?Math.ceil((hasta-Date.now())/60000)+' min':Math.ceil((hasta-Date.now())/1000)+' s');await new Promise(r=>setTimeout(r,Math.min(1000,Math.max(0,hasta-Date.now()))));}
    comprobar();
  }
  function barraGlobal(tipo,n,total,info){
@@ -5673,7 +5676,7 @@ const ATLASMOTOR=(()=>{
    if(r.estado!=='ok'||r.desde!==desde||r.hasta!==hasta||!Array.isArray(r.filas)||r.filas.length!==familias.length||new Set(r.filas.map(x=>x?.familia)).size!==familias.length||!r.filas.every(x=>familias.includes(x.familia)))throw Error(r.estado==='ok'?'respuesta_invalida':r.estado);
    let fallo=null;
    for(const f of r.filas){
-     if(f.estado!=='ok'||!Array.isArray(f.datos)){fallo=fallo??f.estado;continue;}
+     if(f.estado!=='ok'||!Array.isArray(f.datos)){fallo=cuota(Error(f.estado))?f.estado:fallo??f.estado;continue;}
      if(f.familia==='carga'){
        for(const v of f.datos){if(!dia(v?.fecha)||v.fecha<desde||v.fecha>hasta||typeof v.aguda!=='number'||!Number.isFinite(v.aguda))throw Error('carga_invalida');
          const k='vista:hoy:carga:'+v.fecha,old=await leer(k);
@@ -5844,6 +5847,31 @@ const ATLASMOTOR=(()=>{
    await meta('confirmado',{hasta:job.hasta});await meta('incremental',{finalizado:true});
    if(job.hasta<fin){comprobar();await incremental();}
  }
+ async function importarContinuo(){
+   let control={...await leer(M+'historico_control'),pausado:false,solicitado:true};
+   await meta('historico_control',control);
+   for(;;){
+     comprobar();
+     if(control.reintentarDesde>Date.now())await esperarCuota(control.reintentarDesde,control.motivo);
+     try{
+       await completo();
+       const confirmado=await leer(M+'confirmado');
+       const pendiente=await leer(M+'incremental');
+       if(confirmado?.hasta<hoy()||pendiente?.modo==='incremental'&&!pendiente.finalizado)await incremental();
+       await meta('historico_control',{pausado:false,solicitado:false,intentos:0,reintentarDesde:0});
+       return;
+     }catch(e){
+       if(pausa||e.message==='pausado')throw Error('pausado');
+       const limite=cuota(e),temporal=/^(error_red_o_cors|tiempo_agotado|error_servidor|error_transitorio_agotado|servicio_no_disponible|actividades_pendientes|series_pendientes|vistas_pendientes|datos_pendientes)$/.test(e.message);
+       if(!limite&&!temporal)throw e;
+       const intentos=limite?(control.intentos||0)+1:0,fallos=limite?0:(control.fallos||0)+1;
+       if(fallos>4){await meta('historico_control',{pausado:true,solicitado:true});throw e;}
+       const ms=limite?esperaCuota(intentos):15000*2**(fallos-1);
+       control={pausado:false,solicitado:true,motivo:limite?'cuota':'red',intentos,fallos,reintentarDesde:Date.now()+ms};
+       await meta('historico_control',control);
+     }
+   }
+ }
  async function completo(){
    let job=await leer(M+'historico');
    if(job?.finalizado)return;if(!job){job={hasta:hoy(),id:Date.now(),fase:'listado'};await meta('historico',job);}await progresoHistorico(job);
@@ -5854,13 +5882,14 @@ const ATLASMOTOR=(()=>{
    }
    if(job.fase==='historico'){
      await ATLASRAPIDO.recuperarAntiguos(job.desde,job.hasta);
-     let pendientes=job.pendientes??[];
+     let pendientes=job.pendientes??[],ultimaVista=0;
      while(job.siguiente>=job.desde){
        comprobar();const b=job.siguiente,a=max(inicioSemana(b),job.desde);
        const clave='hist:'+a+':'+b;
        try{await ventana(a,b,clave,{historico:true});}
        catch(e){if(fatal(e))throw e;if(!pendientes.some(x=>x.a===a&&x.b===b))pendientes=[...pendientes,{a,b}];}
-       job={...job,siguiente:sumar(a,-1),pendientes};await meta('historico',job);await progresoHistorico(job);
+       job={...job,siguiente:sumar(a,-1),pendientes};await meta('historico',job);
+       if(job.siguiente<job.desde||Date.now()-ultimaVista>=5000){await progresoHistorico(job);ultimaVista=Date.now();}
      }
      job={...job,fase:'fichas'};await meta('historico',job);
    }else if(job.fase==='pendientes'){
@@ -5898,13 +5927,7 @@ const ATLASMOTOR=(()=>{
        progreso('Conectando');
        const acceso=verificado?{estado:'autorizado'}:await ATLASACCESO.verificar();if(acceso.estado!=='autorizado')throw Error(acceso.estado);autorizado=true;
        if(modo==='historico'){
-         let control=await leer(M+'historico_control')??{};
-         control={...control,pausado:false};await meta('historico_control',control);
-         for(;;){
-           comprobar();if(control.reintentarDesde>Date.now())await esperarCuota(control.reintentarDesde);
-           try{await completo();await meta('historico_control',{pausado:false,intentos:0,reintentarDesde:0});break;}
-           catch(e){if(!cuota(e)||pausa)throw e;const intentos=(control.intentos??0)+1;control={pausado:false,intentos,reintentarDesde:Date.now()+esperaCuota(intentos)};await meta('historico_control',control);}
-         }
+         await importarContinuo();
        }else await incremental();
        let vfcPendiente=false;
        try{await ATLASRAPIDO.repararVfc(hoy(),comprobar,progreso);}catch(e){if(pausa||e.message==='pausado')throw e;vfcPendiente=true;}
@@ -5924,9 +5947,104 @@ const ATLASMOTOR=(()=>{
    if(arrancado)return;const c=await ATLASACCESO.estado();if(!c.configurado)return;arrancado=true;
    try{await ATLASRAPIDO.recuperarAntiguos('1900-01-01',hoy(),true);}catch{}
    const h=await leer(M+'historico'),control=await leer(M+'historico_control');
-   if(h&&!h.finalizado&&control&&!control.pausado)return ejecutar('historico',verificado);
+   if((h&&!h.finalizado||control?.solicitado)&&control&&!control.pausado)return ejecutar('historico',verificado);
    return ejecutar('incremental',verificado);
  }
+ // Traslado local del histórico. Sólo claves Garmin y cobertura confirmada.
+ function prepararCopia(json){
+   const b=JSON.parse(json,(k,v)=>{
+     if(['__proto__','constructor','prototype'].includes(k))throw Error('copia_invalida');
+     return ATLASprotegerJSON(k,v);
+   });
+   if(b?.formato!=='ATLAS.IndexedDB'||b.baseDatos!=='ATLAS-2026'||b.almacen!=='registros'||b.version!==1||!Array.isArray(b.registros))throw Error('copia_invalida');
+   const mapa=new Map();
+   for(const r of b.registros){
+     if(!r||typeof r.clave!=='string'||mapa.has(r.clave)||ATLASexcluirExportacion(r))throw Error('copia_invalida');
+     mapa.set(r.clave,r);
+   }
+   const h=mapa.get(M+'historico')?.datos,c=mapa.get(M+'confirmado')?.datos;
+   if(h?.finalizado!==true||h.pendientes?.length||!dia(h.desde)||!dia(h.hasta)||!dia(c?.hasta)||h.desde>h.hasta||c.hasta<h.hasta||c.hasta>hoy()||h.desde<'1900-01-01')throw Error('incompleta');
+   const datos=[],ids=new Set();
+   for(const [k,r] of mapa){
+     if(!/^(historico:(dato:(oficial|privada|garmin)|resumen:dia|rapido:vfc_sin_rango):|vista:hoy:carga:|sistema:sync:v1:(actividad:|hist:))/.test(k))continue;
+     if(!r.datos||typeof r.datos!=='object')throw Error('copia_invalida');
+     if(k.startsWith(P)&&k===P+Number(r.datos.bruto?.activityId))ids.add(k);
+     datos.push(r);
+   }
+   if(!ids.size||!Number.isSafeInteger(h.id)||mapa.get(M+'hist:lista:'+h.id)?.datos?.cursor!==null)throw Error('incompleta');
+   for(const k of ids){
+     const id=k.slice(P.length);
+     if(!mapa.has('historico:dato:garmin:complementos_actividad:id%3A'+id))throw Error('incompleta');
+   }
+   let cubierto=h.hasta;
+   for(const r of [...mapa.values()].filter(r=>r.clave.startsWith(M+'inc:')&&r.clave.endsWith(':lista')&&r.datos?.cursor===null&&dia(r.datos.desde)&&dia(r.datos.hasta)).sort((a,b)=>a.datos.desde.localeCompare(b.datos.desde))){
+     if(r.datos.desde<=sumar(cubierto,1)&&r.datos.hasta<=c.hasta){datos.push(r);cubierto=max(cubierto,r.datos.hasta);}
+   }
+   for(let b=h.hasta;b>=h.desde;){
+     const a=max(inicioSemana(b),h.desde);
+     if(!mapa.get(M+'hist:'+a+':'+b)?.datos?.completo)throw Error('incompleta');
+     b=sumar(a,-1);
+   }
+   return {datos,ids,id:h.id,desde:h.desde,hasta:cubierto,fin:h.hasta};
+ }
+ async function fusionarCopia(copia){
+   await ATLASDB.abrir();
+   return new Promise((ok,fail)=>{
+     const st=ATLASDB.almacen('readwrite'),tx=st.transaction,req=st.getAllKeys();
+     let insertados=0,error='escritura';
+     tx.oncomplete=()=>ok(insertados);
+     tx.onabort=()=>fail(Error(error));
+     req.onsuccess=()=>{
+       try{
+         const claves=new Set(req.result),local=req.result.filter(k=>typeof k==='string'&&k.startsWith(P)&&/^\d+$/.test(k.slice(P.length)));
+         if(local.length&&!local.some(k=>copia.ids.has(k))){
+           const muestra=st.get(local[0]);
+           muestra.onsuccess=()=>{
+             const fecha=String(muestra.result?.datos?.bruto?.startTimeLocal||'').slice(0,10);
+             if(!dia(fecha)||fecha<=copia.hasta){error='cuenta';tx.abort();}
+           };
+         }
+         for(const r of copia.datos)if(!claves.has(r.clave)){st.add(r);insertados++;}
+         const actual=st.get(M+'historico');
+         actual.onsuccess=()=>{
+           const h=actual.result?.datos;
+           const poner=(k,datos)=>st.put({clave:M+k,datos,tipo:'sistema:sincronizacion',origen:'ATLAS'});
+           if(!h?.finalizado||h.desde>copia.desde)
+             poner('historico',{id:copia.id,desde:copia.desde,hasta:copia.fin,finalizado:true,fase:'fichas',pendientes:[],siguiente:sumar(copia.desde,-1)});
+           const confirmado=st.get(M+'confirmado');
+           confirmado.onsuccess=()=>{
+             const anterior=confirmado.result?.datos?.hasta;
+             const hasta=h?.finalizado&&dia(anterior)&&h.hasta>=copia.desde?max(anterior,copia.hasta):copia.hasta;
+             poner('confirmado',{hasta});
+             poner('incremental',{modo:'incremental',id:Date.now(),desde:sumar(hasta,-2),siguiente:sumar(hasta,-2),hasta:hoy()});
+             const control=st.get(M+'historico_control');
+             control.onsuccess=()=>poner('historico_control',{...control.result?.datos,pausado:false,solicitado:true});
+           };
+         };
+       }catch{tx.abort();}
+     };
+   });
+ }
+ const traslado=el('atlas-trasladar'),archivo=el('atlas-copia-local'),mensaje=el('atlas-traslado-estado');
+ traslado.addEventListener('click',()=>archivo.click());
+ archivo.addEventListener('change',async()=>{
+   const f=archivo.files[0];archivo.value='';if(!f)return;
+   if(activo){mensaje.textContent='Pausa la sincronización y espera a que se detenga.';return;}
+   traslado.disabled=true;mensaje.textContent='Comprobando copia local…';
+   try{
+     const copia=prepararCopia(await f.text());
+     if(activo)throw Error('ocupado');
+     if(!window.confirm('¿Es una copia propia de la misma cuenta Garmin? Se añadirán datos ausentes hasta '+copia.hasta+'. Se conservan planes, credenciales y registros locales.')){mensaje.textContent='Importación cancelada.';return;}
+     activo='traslado';
+     let n;
+     try{n=await fusionarCopia(copia);}finally{activo=null;}
+     mensaje.textContent=n+' registros añadidos. Actualizando novedades…';
+     await mostrarEstado();
+     const res=await ejecutar('historico');
+     mensaje.textContent=n+' registros añadidos. '+(res.estado==='completado'?'Histórico actualizado.':'Copia guardada. Comprueba el acceso y la sincronización.');
+   }catch(e){mensaje.textContent=({cuenta:'No coinciden las actividades de ambas cuentas.',incompleta:'Utiliza un JSON con el histórico completo.',ocupado:'Espera a que termine la sincronización.'})[e.message]||'No se pudo completar el traslado. Revisa la copia y el espacio disponible.';}
+   finally{traslado.disabled=false;}
+ });
  el('atlas-sync-importar').addEventListener('click',()=>void ejecutar('historico'));
  el('atlas-sync-actualizar').addEventListener('click',()=>void ejecutar());
  el('atlas-hoy-actualizar').addEventListener('click',()=>void ejecutar());
@@ -6952,10 +7070,40 @@ const ATLASTRAINING = (() => {
       dias>=(D.diasMaximos??6)&&!(ampliada.sostenido_m>estable.sostenido_m)?'La frecuencia habitual cubre la demanda estimada.':
       ampliada.sostenido_m<estable.sostenido_m*.90?'El cambio reduce demasiado el volumen sostenido.':null;
     const t=razon?estable:ampliada;
+    t.especificidad=objetivoEspecifico(t,c,ritmos);
+    t.analisis.demanda.acumuladoEspecifico_m=t.especificidad.referencia_m;
+    t.analisis.demanda.pendientes=t.analisis.demanda.pendientes.filter(x=>!x.includes('acumulada'));
     t.volumen={acreditado_m:punto.referencia_m,necesario_m:D.pico_m,alcanzable_m:t.picoPrevisto_m,
       sostenido_m:t.sostenido_m,habitual:dias,exposiciones,opciones,seleccion:razon?dias:mas,
       desde:razon?null:semanas[j].lunes,motivo:razon||'Se añade un día sin aumentar el volumen ni la tirada en la transición.'};
     return t;
+  }
+  // 6.3.5.8.4. Referencias orientativas según oportunidades útiles, nunca deuda de km.
+  function objetivoEspecifico(t,c,R){
+    const {demanda:D,perfil:P,viabilidad:V}=t.analisis;
+    const meta=D.ritmo_s_km?Math.round(D.ritmo_s_km):null,actual=R.carreras?.[c.distancia_m];
+    const rango=D.dosisEspecificaSesion_km;
+    const viable=!!(meta&&actual?.min&&meta>=actual.min&&['Realista','Ambicioso'].includes(V.nivel));
+    const fases={},agenda=[];
+    for(const fase of ['base','desarrollo','especifica','taper'])
+      fases[fase]={ventanas:0,min_m:0,max_m:0,objetivo_m:0,actual_m:0,aerobico_m:0,otros_m:0,pruebas_m:0};
+    for(const w of t.semanas){
+      const utiles=w.libres.filter(x=>!x.limite_s||R.facil?.max&&x.limite_s>=R.facil.max*3+(rango?.[0]||1)*(meta||0));
+      const fase=utiles[Math.floor(utiles.length/2)]?.fase;
+      if(!fase||w.importantes.length||['descarga','principal'].includes(w.tipo)||w.diasCarrera<2||w.entrenamiento_m<6000)continue;
+      const peso=({base:0,desarrollo:P.nivel==='N1'?0:.35,especifica:1,taper:.35})[fase];
+      if(!peso)continue;
+      const f=fases[fase];f.ventanas++;
+      const capacidad=Math.max(0,w.entrenamiento_m-3000*w.diasCarrera);
+      if(rango){
+        f.min_m+=Math.round(Math.min(capacidad,rango[0]*1000)*peso);
+        f.max_m+=Math.round(Math.min(capacidad,rango[1]*1000)*peso);
+      }
+      agenda.push({lunes:w.lunes,fase});
+    }
+    const suma=k=>Object.values(fases).reduce((a,x)=>a+x[k],0);
+    return {ritmoObjetivo:meta,ritmoActual:actual?.min??null,viable,agenda,fases,
+      referencia_m:rango?[suma('min_m'),suma('max_m')]:null};
   }
   function trayectoria(e,cap,c,ritmos,cambioDia){
     const M=ATLASPLANCONFIG,analisis=analizarObjetivo(e,cap,c);
@@ -7404,7 +7552,10 @@ const ATLASTRAINING = (() => {
           fresco(x)&&(!trasEspecifica||sep(ultima,x.fecha)>=4)&&(!trasEspecifica||distancia(x,fondos)>=3))
           .sort((a,b)=>costeDia(a)-costeDia(b));
         for(const d of opciones){
-          const familia=trasEspecifica&&taper&&!final&&P.dimensiones.toleranciaCalidad.indicio==='regular'?'umbral':i===3&&!taper&&!descarga&&j>0&&(d.fase==='desarrollo'||j%2===0)&&P.dimensiones.toleranciaCalidad.indicio==='regular'?'umbral':final||descarga?'aceleraciones':taper||d.fase==='especifica'?'ritmo_competicion':
+          const ultimaRC=registro.findLast(x=>x.familia==='ritmo_competicion'||x.familia==='larga_especifica');
+          const preferirRC=p.especificidad.viable&&d.fase==='especifica'&&!taper&&!descarga&&j!==cambio&&
+            p.especificidad.agenda.some(x=>x.lunes===w.lunes)&&(!ultimaRC||sep(ultimaRC.fecha,d.fecha)>=12);
+          const familia=preferirRC?'ritmo_competicion':trasEspecifica&&taper&&!final&&P.dimensiones.toleranciaCalidad.indicio==='regular'?'umbral':i===3&&!taper&&!descarga&&j>0&&(d.fase==='desarrollo'||j%2===0)&&P.dimensiones.toleranciaCalidad.indicio==='regular'?'umbral':final||descarga?'aceleraciones':taper||d.fase==='especifica'?'ritmo_competicion':
             d.fase==='base'?'tempo':[['vo2','umbral'],['umbral','tempo'],['tempo','umbral'],['tempo','ritmo_competicion']][i][j%2];
           if(P.nivel==='N1'&&j<2)continue;
           const previo=referencia(familia),grado=paso(d,familia);
@@ -7582,7 +7733,7 @@ const ATLASTRAINING = (() => {
     const aviso=(grado,ambito,codigo,fecha,accion=null)=>incidencias.push({grado,ambito,codigo,fecha,accion});
     const meta=D.ritmo_s_km&&Math.round(D.ritmo_s_km);
     const objetivo=meta??R.carreras?.[c.distancia_m]?.min;
-    const porFase={},datos={entrada:ref.punto,volumen:ref.volumen,pico_m:0,sostenido_m:null,larga_m:0,especifico_m:0,especifico_s:0,
+    const porFase={},datos={especificidad:ref.especificidad,entrada:ref.punto,volumen:ref.volumen,pico_m:0,sostenido_m:null,larga_m:0,especifico_m:0,especifico_s:0,
       sesionesEspecificas:0,maxSesion_m:0,maxContinuo_m:0,enLargas_m:0,porFase};
     const sesiones=[],largasPrevias=(e.semanas||[]).flatMap(w=>w.carreras||[]).filter(x=>positivo(x.metros));
     let ultimo=null,anterior=null,ordinaria=ref.habitual_m,entrenos=0;
@@ -7644,6 +7795,9 @@ const ATLASTRAINING = (() => {
             x.ritmo.min<(R[d.tipo==='tempo_fraccionado'?'tempo':d.tipo]?.min??0)))error('intensidad_incompatible');
           s.frecuencia++;s.volumen_m+=h.distancia_m;
           if(!ev?.principal)s.sinPrincipal_m+=h.distancia_m;
+          const faseCarga=larga&&prev.fase==='taper'&&w.tipo!=='taper'&&fecha===ref.inicioTaper?'especifica':prev.fase;
+          const balance=datos.especificidad.fases[faseCarga];
+          if(ev)balance.pruebas_m+=h.distancia_m;
           if(!ev){
             entrenos++;
             if(larga){s.fondo_m=h.distancia_m;datos.larga_m=Math.max(datos.larga_m,h.distancia_m);}
@@ -7651,7 +7805,10 @@ const ATLASTRAINING = (() => {
             for(const x of h.hojas){
               if(x.duracion_s==null)s.pendienteTiempo=true;
               const principal=x.fase==='principal';
-              const aRitmo=principal&&objetivo&&x.ritmo?.min===objetivo&&x.ritmo.max===objetivo;
+              const especifico=principal&&(d.tipo==='ritmo_competicion'||larga&&h.formato==='bloques'&&x.ritmo?.min===h.ritmo?.min&&x.ritmo?.max===h.ritmo?.max);
+              const aRitmo=especifico&&meta&&x.ritmo?.min===meta&&x.ritmo.max===meta;
+              const aCapacidad=especifico&&!aRitmo&&x.ritmo?.min&&x.ritmo.min===R.carreras?.[c.distancia_m]?.min&&x.ritmo.max===R.carreras?.[c.distancia_m]?.max;
+              balance[aRitmo?'objetivo_m':aCapacidad?'actual_m':(x.ritmo?.min>=R.aerobico?.min?'aerobico_m':'otros_m')]+=x.distancia_m||0;
               if(aRitmo){dosis+=x.distancia_m;tiempo+=x.duracion_s;continuo+=x.distancia_m;datos.maxContinuo_m=Math.max(datos.maxContinuo_m,continuo);}
               else continuo=0;
               const intenso=principal&&(aRitmo||x.ritmo?.max<R.facil?.min||d.tipo==='cuestas');
@@ -7661,7 +7818,7 @@ const ATLASTRAINING = (() => {
               // La repetición por sí sola no indica exceso ni estancamiento.
               datos.especifico_m+=dosis;datos.especifico_s+=tiempo;datos.sesionesEspecificas++;
               datos.maxSesion_m=Math.max(datos.maxSesion_m,dosis);
-              porFase[prev.fase]=(porFase[prev.fase]||0)+dosis;
+              porFase[faseCarga]=(porFase[faseCarga]||0)+dosis;
               if(larga){
                 datos.enLargas_m+=dosis;
                 if(i===3&&(especificas.length>=3||especificas.length&&transcurridos(especificas.at(-1).fecha,fecha)<13))
@@ -7786,6 +7943,15 @@ const ATLASTRAINING = (() => {
       if(x.trabajo_s>base.trabajo_s*1.25+1||x.reducida&&x.trabajo_s>base.trabajo_s*1.03)
         aviso('importante','ciclo','salto_estimulo',x.fecha);
     }
+    const esp=datos.especificidad;
+    esp.enLargas_m=datos.enLargas_m;esp.independiente_m=datos.especifico_m-datos.enLargas_m;
+    esp.prescrito_m=datos.especifico_m;
+    esp.capacidad_m=Object.values(esp.fases).reduce((n,f)=>n+f.actual_m,0);
+    esp.diferencia_m=esp.referencia_m?Math.max(0,esp.referencia_m[0]-esp.prescrito_m):null;
+    if(esp.viable&&esp.diferencia_m>0&&esp.fases.especifica.ventanas>=2)
+      aviso('importante','plan','dosis_acumulada',c.carrera);
+    if(esp.viable&&i===3&&esp.fases.especifica.ventanas>=3&&datos.especifico_m&&(!esp.independiente_m||!esp.enLargas_m))
+      aviso('menor','plan','reparto_especifico',c.carrera);
     if(!entrenos)aviso('critica','plan','sin_preparacion',c.inicio);
     if(cargas.length>=3)datos.sostenido_m=mediana(cargas.slice(-3));
     if(meta&&datos.pico_m<D.pico_m)aviso('menor','objetivo','pico_inferior_referencia',c.carrera);
@@ -7923,6 +8089,7 @@ const ATLASTRAINING = (() => {
       competicion:'Revisa las fechas y distancias de las competiciones.',
       salto_volumen:'Hay un aumento de volumen que conviene revisar.',
       salto_sesion:'Una sesión supera en más del 10 % la mayor distancia de los 30 días anteriores.',
+      dosis_acumulada:'Trabajo a ritmo objetivo por debajo de la referencia. Revisar la viabilidad sin recuperar kilómetros pendientes.',
       salto_estimulo:'Revisa la progresión de la dosis respecto al último estímulo comparable.',
       sin_contacto:'Hay una semana de puesta a punto sin contacto de calidad. Revisa la recuperación.',
       fondo_repetido:'Varias tiradas concentran más del 45 % del volumen semanal. Revisa la recuperación antes de progresar.',
@@ -7955,6 +8122,8 @@ const ATLASTRAINING = (() => {
     if(v.marca&&datos.entrada?.pendiente&&datos.larga_m>evidencia.reciente_m&&evidencia.reciente_m<evidencia.referencia_m)
       avisos.push('El fondo previsto aún debe acreditarse. La marca depende de cómo se asimilen las tiradas largas.');
     const km=m=>(m/1000).toLocaleString('es-ES',{maximumFractionDigits:1});
+    const resumen=datos.especificidad;
+    if(resumen.ritmoObjetivo)avisos.push('Ritmo objetivo en entrenamientos: '+km(resumen.prescrito_m)+' km ('+km(resumen.independiente_m)+' independientes y '+km(resumen.enLargas_m)+' en tiradas).'+(resumen.capacidad_m?' A ritmo de capacidad actual: '+km(resumen.capacidad_m)+' km.':''));
     const ref=plan.analisis.demanda;
     const entrada=datos.entrada;
     if(datos.volumen){
