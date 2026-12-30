@@ -1084,7 +1084,7 @@
   <details class="atlas-acordeon">
     <summary><span class="atlas-hoy-seccion__titulo">ℹ️ Versión</span><span class="atlas-control-icon" aria-hidden="true"><svg class="atlas-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
     <div class="atlas-ajustes__cuerpo">
-      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.165</strong></div>
+      <div class="atlas-ajustes__fila"><span>ATLAS</span><strong>v0.0.168</strong></div>
       <div class="atlas-ajustes__fila"><span>Worker compatible</span><strong>v0.68</strong></div>
     </div>
   </details>
@@ -6922,10 +6922,42 @@ const ATLASTRAINING = (() => {
       motivo:fatiga?'fatiga':pausa?'interrupción':parcial?'historial parcial':caida?'descenso sostenido':
         ligera&&esfuerzo?'semana ligera tras esfuerzo largo':ligera?'semana ligera':'carga reciente',
       esfuerzo:esfuerzo?.fecha||null,comparable_m:fondo[1]||null,pendiente:!especifica,
-      semanas:ocho.map(w=>({inicio:w.inicio,metros:w.metros,dias:w.sesiones,larga_m:w.maxima?.metros||0})),
+      semanas:ocho.map(w=>({inicio:w.inicio,metros:w.metros,dias:new Set((w.carreras||[]).map(x=>x.fecha)).size,larga_m:w.maxima?.metros||0})),
       enCurso:e.enCurso||[]};
   }
+  // 6.3.5.8.1. Comparar presupuestos antes de distribuir sesiones.
   function periodizar(e,cap,c,ritmos={}){
+    const estable=trayectoria(e,cap,c,ritmos,null);
+    if(estable.estado!=='trayectoria')return estable;
+    const {punto,analisis,semanas}=estable,D=analisis.demanda;
+    const dias=Math.min(6,Math.max(1,Math.round(punto.frecuencia||e.volumen.frecuencia)));
+    const mas=dias+1;
+    const exposiciones=punto.semanas.filter(w=>w.dias>=mas).length;
+    const ordinaria=w=>['entrada','consolidacion','progresion'].includes(w.tipo)&&w.dias.length===7;
+    const margen=w=>ordinaria(w)&&w.libres.length>=mas+1&&mas<=5&&
+      w.libres.filter(x=>!x.limite_s||ritmos.facil?.max&&x.limite_s>=ritmos.facil.max*4).length>=mas;
+    const j=semanas.findIndex((w,k)=>k>0&&w.tipo==='progresion'&&margen(w)&&ordinaria(semanas[k-1])&&
+      semanas[k-1].sinPrincipal_m>=mas*5000&&semanas.slice(k,k+3).length===3&&
+      semanas.slice(k,k+3).every(margen)&&w.dias.every(x=>x.fase!=='taper'));
+    const ampliada=j<0?null:trayectoria(e,cap,c,ritmos,j);
+    const resumen=(t,n)=>({dias:n,pico_m:t.picoPrevisto_m,sostenido_m:t.sostenido_m,
+      cargas_m:t.semanas.map(w=>w.sinPrincipal_m),frecuencias:t.semanas.map(w=>w.diasCarrera)});
+    const opciones=[resumen(estable,dias)];
+    if(ampliada)opciones.push(resumen(ampliada,mas));
+    const margenLargo=estable.estrategia==='completa'&&semanas.filter(margen).length>=6;
+    const razon=mas>5?'Se reserva descanso semanal.':
+      !punto.continuidad||analisis.viabilidad.datos.fatiga||analisis.perfil.nivel==='N1'?'La continuidad o la recuperación no respaldan añadir un día.':
+      exposiciones<2&&!margenLargo?'Falta continuidad con '+mas+' días de carrera y el plazo es corto.':
+      !ampliada||!ampliada.sostenido_m?'Falta una ventana estable con espacio para fuerza y descanso.':
+      dias>=(D.diasMaximos??6)&&!(ampliada.sostenido_m>estable.sostenido_m)?'La frecuencia habitual cubre la demanda estimada.':
+      ampliada.sostenido_m<estable.sostenido_m*.90?'El cambio reduce demasiado el volumen sostenido.':null;
+    const t=razon?estable:ampliada;
+    t.volumen={acreditado_m:punto.referencia_m,necesario_m:D.pico_m,alcanzable_m:t.picoPrevisto_m,
+      sostenido_m:t.sostenido_m,habitual:dias,exposiciones,opciones,seleccion:razon?dias:mas,
+      desde:razon?null:semanas[j].lunes,motivo:razon||'Se añade un día sin aumentar el volumen ni la tirada en la transición.'};
+    return t;
+  }
+  function trayectoria(e,cap,c,ritmos,cambioDia){
     const M=ATLASPLANCONFIG,analisis=analizarObjetivo(e,cap,c);
     const {perfil,demanda,viabilidad:v}=analisis,i=distancias.indexOf(c.distancia_m);
     const inicio=c.inicio>e.fecha?c.inicio:e.fecha;
@@ -6999,7 +7031,9 @@ const ATLASTRAINING = (() => {
       fondo=Math.max(fondo,Math.min(previas[2],recientes[0],recientes[1]+2000,recientes[1]*1.12));
     for(const [j,w] of semanas.entries()){
       const {dias,libres,importantes}=w;
-      const cupo=Math.max(1,Math.round(f)),ocupados=dias.filter(x=>x.carrera&&!x.carrera.principal).length;
+      const habitual=Math.min(6,Math.max(1,Math.round(punto.frecuencia||f)));
+      const ampliar=cambioDia!==null&&j>=cambioDia&&!w.tipo&&dias.length===7&&libres.length>=habitual+2;
+      const cupo=habitual+(ampliar?1:0),ocupados=dias.filter(x=>x.carrera&&!x.carrera.principal).length;
       const parcial=dias.length<7||libres.length+ocupados<cupo;
       if(!w.tipo){
         if(!j&&v.datos.fatiga)w.tipo='descarga';
@@ -7009,6 +7043,9 @@ const ATLASTRAINING = (() => {
         else if(racha>=ciclo||['afinamiento','consolidacion'].includes(estrategia)||ordinaria>=meta&&(!fondo||fondo>=Math.floor(fondoMeta/1000)*1000))w.tipo='consolidacion';
         else w.tipo='progresion';
       }
+      w.diasCarrera=Math.min(cupo,libres.length+ocupados+(w.tipo==='principal'?1:0));
+      if(j===cambioDia)w.tipo='consolidacion';
+      if(j===cambioDia)w.notas.push('Transición de frecuencia con carga estable.');
       const sube=w.tipo==='progresion',soloFondo=sube&&ordinaria>=meta,descarga=w.tipo==='descarga';
       if(sube)ordinaria=Math.min(meta,ordinaria+Math.min(ordinaria*tope,[4000,4000,4500,5000][i]));
       let factor=descarga?.8:importantes.some(x=>x.importancia==='competicion')?.75:importantes.length?.85:1;
@@ -7018,7 +7055,10 @@ const ATLASTRAINING = (() => {
       const secundaria=w.carreras_m-(w.tipo==='principal'?c.distancia_m:0);
       if(!j&&base>punto.mediana4_m)factor=Math.min(factor,punto.mediana4_m/base);
       const presupuesto=Math.round(ordinaria*disponibilidad*(w.tipo==='principal'?1-finReduccion:w.tipo==='taper'?(entre(w.lunes,c.carrera)<=14?.72:.85):1)*factor);
-      const entrenamiento=Math.min(Math.max(0,presupuesto-secundaria),libres.reduce((a,x)=>a+capacidad(x),0));
+      const plazas=Math.max(0,cupo-ocupados-(w.tipo==='principal'?1:0));
+      const techoAgenda=libres.map(capacidad).sort((a,b)=>b-a).slice(0,plazas).reduce((a,b)=>a+b,0);
+      const entrenamiento=Math.min(Math.max(0,presupuesto-secundaria),techoAgenda,
+        j===cambioDia?semanas[j-1].sinPrincipal_m:Infinity);
       const total=entrenamiento+secundaria;
       if(secundaria>presupuesto)w.notas.push('Carrera secundaria superior al presupuesto. Revisar la carga.');
       if(!lento&&libres.some(x=>x.limite_s))w.notas.push('Comprobar límites horarios al disponer de ritmos.');
@@ -7027,7 +7067,7 @@ const ATLASTRAINING = (() => {
       if(fondo&&candidatos.length&&libres.length>=2&&!importantes.length&&secundaria<15000){
         const fecha=candidatos.slice().sort((a,b)=>Math.min(capacidad(b),fondo+2000)-Math.min(capacidad(a),fondo+2000)||b.fecha.localeCompare(a.fecha))[0].fecha;
         const max30=Math.max(0,...historia.filter(x=>entre(x.fecha,fecha)>0&&entre(x.fecha,fecha)<=30).map(x=>x.metros));
-        const objetivo=sube?Math.min(Math.max(fondo,fondoMeta),fondo+Math.min(fondo*.1,i<2?1000:2000)):fondo;
+        const objetivo=j===cambioDia?Math.min(fondo,semanas[j-1].largaReferencia_m??fondo):sube?Math.min(Math.max(fondo,fondoMeta),fondo+Math.min(fondo*.1,i<2?1000:2000)):fondo;
         const techo=capacidad(candidatos.find(x=>x.fecha===fecha));
         larga=Math.floor(Math.min(objetivo*(descarga?.8:1),max30?max30*1.1:fondo,techo,Math.max(0,entrenamiento-1000*(Math.min(cupo,libres.length)-1)))/1000)*1000||null;
         if(larga){
@@ -7200,19 +7240,43 @@ const ATLASTRAINING = (() => {
     const micro=fase==='taper',mantener=descarga||fase==='especifica'||micro;
     const series=micro||descarga?1:mantener?2:experiencia>=4?3:2;
     const nombres=segunda?['Zancada atrás','Puente unilateral','Sóleo sentado','Plancha lateral']:
-      ['Sentadilla','Bisagra de cadera','Zancada atrás','Gemelos de pie','Sóleo sentado','Flexiones adaptadas','Plancha'];
+      ['Sentadilla','Bisagra de cadera','Zancada atrás','Gemelos de pie','Sóleo sentado','Flexiones adaptadas','Tracción isométrica con toalla','Plancha'];
     const lista=micro?['Sentadilla','Gemelos de pie','Plancha']:nombres;
     const ejercicios=lista.map(nombre=>{
-      const core=nombre.startsWith('Plancha'),pierna=/Gemelos|Sóleo/.test(nombre);
+      const core=nombre.startsWith('Plancha')||nombre.startsWith('Tracción'),pierna=/Gemelos|Sóleo/.test(nombre);
       const min=pierna?10:experiencia>=4?6:8;
       return {nombre,series,descanso_s:core?45:75,peso_kg:null,
-        intensidad:mantener?'Cómodo, sin fatiga residual':'Técnica controlada, dejar 2–3 repeticiones en reserva',
+        intensidad:core?'Mantener con control, sin llegar al fallo':mantener?'Dejar 3–4 repeticiones en reserva. Sin fatiga residual':'Técnica controlada, dejar 2–3 repeticiones en reserva',
         ...(core?{duracion_s:30}:{repeticiones:{min,max:min+2}})};
     });
     const tiempo_s=ejercicios.reduce((s,x)=>s+series*(x.duracion_s??x.repeticiones.max*4)+(series-1)*x.descanso_s,0)+60*(lista.length-1);
     const sesion={tipo:'fuerza',titulo:micro?'Activación muscular':mantener?'Fuerza de mantenimiento':'Fuerza general',
       objetivo:'Control de piernas, tobillo y tronco. Alternar lados en ejercicios unilaterales. Un minuto entre ejercicios.',tiempo_s,ejercicios};
     ATLASPLANFICHASMODELO.normalizar(sesion);return sesion;
+  }
+  // 6.3.5.8.3. Sólo dosis prescritas. No atribuir al corredor trabajo aún no realizado.
+  function registrarEstimulo(registro,d,tipoSemana){
+    const s=d.sesion;
+    if(!s||d.carrera||s.formato==='competicion')return;
+    const fuerza=s.tipo==='fuerza',larga=d.tipo==='larga';
+    const bloques=s.bloques||[],principales=bloques.filter(b=>b.fase==='principal');
+    const especifica=larga&&principales.length>1&&(d.especifica||principales.at(-1).ritmo?.min<principales[0].ritmo?.min);
+    const familia=especifica?'larga_especifica':d.tipo;
+    const trabajo=especifica?principales.filter(x=>x.ritmo?.min===principales.at(-1).ritmo?.min&&x.ritmo?.max===principales.at(-1).ritmo?.max):principales;
+    const suma=(lista,k)=>lista.reduce((n,x)=>n+(x[k]||0),0);
+    const trabajo_m=suma(trabajo,'distancia_m'),trabajo_s=fuerza?s.tiempo_s:suma(trabajo,'duracion_s');
+    const recuperacion_s=fuerza?(s.ejercicios||[]).reduce((n,x)=>n+(x.series-1)*x.descanso_s,0):
+      suma(bloques.filter(b=>b.fase==='recuperacion'),'duracion_s');
+    const repeticiones=fuerza?suma(s.ejercicios||[],'series'):trabajo.length;
+    const anterior=registro.findLast(x=>x.familia===familia),previa=registro.findLast(x=>x.familia===familia&&!x.reducida);
+    const reducida=['taper','principal','descarga'].includes(tipoSemana)||d.contacto===true;
+    const decision=reducida?tipoSemana==='descarga'?'descarga':'contacto':!previa?'entrada':
+      trabajo_s<previa.trabajo_s*.97?'reducción':trabajo_s>previa.trabajo_s*1.03?
+      repeticiones>previa.repeticiones?'repeticiones':'duración':
+      recuperacion_s<previa.recuperacion_s?'densidad':'mantenimiento';
+    registro.push({fecha:d.fecha,familia,decision,reducida,anterior_m:anterior?.trabajo_m??null,
+      anterior_s:anterior?.trabajo_s??null,referencia:previa?.fecha??null,trabajo_m,trabajo_s,recuperacion_s,
+      repeticiones,total_m:s.distancia_m??null,exigente:!!d.exigente||larga||fuerza});
   }
   function distribuirSemanal(e,cap,c,R){
     const p=periodizar(e,cap,c,R),A=p.analisis,P=A.perfil,M=ATLASPLANCONFIG,i=distancias.indexOf(c.distancia_m);
@@ -7222,7 +7286,10 @@ const ATLASTRAINING = (() => {
     const experiencia=e.semanas.filter(w=>w.fuerza&&w.completa).length;
     const eventos=p.semanas.flatMap(w=>w.dias.filter(d=>d.carrera));
     const duros=eventos.filter(d=>d.carrera.importancia!=='entrenamiento').map(d=>d.fecha);
-    const fondos=[],fuerzas=[],fondosRealizados=[];
+    const fondos=[],fuerzas=[],fondosRealizados=[],registro=[];
+    const referencia=f=>registro.findLast(x=>x.familia===f&&!x.reducida);
+    const regular=p.punto.calidad&&p.punto.continuidad&&!A.viabilidad.datos.fatiga;
+    const nivel=['N1','N2','N3','N4'].indexOf(P.nivel);
     const dia=x=>M.diaSemana(x.fecha);
     const distancia=(x,lista)=>Math.min(Infinity,...lista.map(f=>sep(x.fecha,f)));
     const fresco=x=>distancia(x,duros)>=2&&distancia(x,fuerzas)>=2&&distancia(x,fondos)>=2&&
@@ -7249,20 +7316,51 @@ const ATLASTRAINING = (() => {
       const disponibles=dias.filter(d=>d.disponible&&!d.carrera&&eventos.every(y=>y.carrera.importancia==='entrenamiento'||d.fecha<y.fecha||sep(d.fecha,y.fecha)>(y.carrera.distancia_m>=15000?2:1)));
       const libres=()=>disponibles.filter(x=>!x.sesion);
       const final=w.tipo==='principal',descarga=w.tipo==='descarga',taper=w.tipo==='taper'||final;
-      if((p.estrategia==='completa'||!A.viabilidad.datos.irregular&&p.estrategia==='continuacion')&&w.tipo==='progresion'&&j-cambio>=4&&frecuencia<(A.demanda.diasMaximos??frecuencia)&&
-         disponibles.length>frecuencia&&w.entrenamiento_m>=5000*(frecuencia+1)&&sep(w.lunes,c.carrera)>21&&P.nivel!=='N1'){
-        frecuencia++;cambio=j;
-      }
+      if(w.lunes===p.volumen.desde)cambio=j;
+      frecuencia=w.diasCarrera;
       const habitual=Math.max(1,Math.round(e.volumen.frecuencia));
       const cupo=taper?Math.min(frecuencia,habitual):frecuencia;
       const objetivo=Math.max(0,Math.min(cupo-fijas.length,final||w.importantes.length?Math.max(1,Math.floor(w.entrenamiento_m/5500)):Infinity,disponibles.length,Math.floor(w.entrenamiento_m/3000)));
       const total=objetivo+fijas.length,patron=patrones[Math.min(6,total)];
       let resto=Math.floor(w.entrenamiento_m/1000)*1000,plazas=objetivo;
+      if(final&&p.taperDias>=7){
+        const ventana=(a,b)=>fondosRealizados.reduce((s,x)=>{
+          const dias=sep(x.fecha,c.carrera);
+          return s+(dias>=a&&dias<=b?x.metros:0);
+        },0);
+        const referencia=ventana(p.taperDias+1,p.taperDias+7);
+        if(referencia&&sep(p.semanas[0].dias[0].fecha,c.carrera)>=p.taperDias+7){
+          const limite=referencia*(1-[.30,.35,.40,.50][i])-ventana(1,7)-w.carreras_m+c.distancia_m;
+          resto=Math.min(resto,Math.max(0,Math.floor((limite+1000)/2000)*2000));
+          plazas=Math.min(plazas,Math.max(1,Math.floor(resto/5500)));
+        }
+      }
       const instalar=(d,z,exigente=false)=>{
         Object.assign(d,{tipo:z.familia,sesion:z.sesion,exigente,trabajo_s:z.trabajo_s,acumulado_m:z.acumulado_m,continuo_m:z.continuo_m});
         resto-=z.sesion.distancia_m;plazas--;if(exigente)duros.push(d.fecha);
       };
-      const progreso=Math.min(1,j/Math.max(1,p.semanas.length-1-Math.ceil(p.taperDias/7)));
+      const progreso=regular?.4:.1;
+      const paso=(d,f)=>{
+        const anterior=referencia(f);
+        const ultimo=registro.findLast(x=>x.exigente);
+        const corto=ultimo&&sep(ultimo.fecha,d.fecha)<3;
+        const fondoPrevio=referencia('larga_especifica');
+        const transferencia=f==='ritmo_competicion'&&fondoPrevio&&sep(fondoPrevio.fecha,d.fecha)>=4&&
+          sep(fondoPrevio.fecha,d.fecha)<=21&&!corto&&!taper;
+        const entrada=regular?(f==='umbral'?.5:transferencia?.65:.35):.1;
+        const conservar=descarga||taper||fatiga||corto||j===cambio||w.tipo==='consolidacion';
+        const tiempo=anterior?sep(anterior.fecha,d.fecha):Infinity;
+        const pausado=tiempo>28;
+        const ventana=f==='ritmo_competicion'||f==='larga_especifica'?A.demanda.dosisEspecificaSesion_km:
+          ({umbral:[[6,12],[12,20],[18,30],[25,40]],tempo:[[8,15],[15,25],[20,40],[25,50]],vo2:[null,[8,15],[12,22],[16,25]]})[f]?.[nivel];
+        if(!ventana)return entrada;
+        const [min,max]=ventana;
+        const especifico=f==='ritmo_competicion'||f==='larga_especifica';
+        const base=anterior?(especifico?anterior.trabajo_m/1000:anterior.trabajo_s/60):0;
+        const incremento=conservar||tiempo<6?0:Math.min(especifico?2:4,base*(regular?.2:.1));
+        const objetivo=!anterior||pausado?min+(max-min)*entrada:base+incremento;
+        return Math.max(0,Math.min(1,(objetivo-min)/Math.max(1,max-min)));
+      };
       const proponer=(d,familia,op={})=>dosificar(A,R,{familia,progreso,fase:d.fase,descarga,limite_s:d.limite_s,
         maximo_m:resto-Math.max(0,plazas-1)*(P.nivel==='N1'?3000:4000),...op});
       const limiteQ=total<=3?1:2;
@@ -7275,7 +7373,16 @@ const ATLASTRAINING = (() => {
           const m=Math.min(maxAnterior?Math.floor(maxAnterior*1.1/1000)*1000:Infinity,w.largaReferencia_m,resto-(plazas-1)*3000,Math.floor(resto*(total>=4?.55:total===3?.6:.7)/1000)*1000);
           if(m<.7*w.largaReferencia_m)continue;
           const pasoIntermedio=w.tipo==='progresion'&&m%2000===1000&&maxAnterior>0&&m>maxAnterior&&m+1000>maxAnterior*1.1;
-          let z=esp?proponer(d,'larga',{variante:'especifica',fase:'especifica',distancia_m:m,pasoIntermedio,progreso:Math.min(1,especificas/2+(frecuencia<=habitual&&p.punto.continuidad&&p.punto.calidad&&m>=A.viabilidad.datos.referencia_m*.8?.2:0))}):null;
+          const ultimaLarga=registro.findLast(x=>x.familia.startsWith('larga')&&!x.reducida);
+          const anterior=referencia('larga_especifica');
+          const crece=ultimaLarga&&m>ultimaLarga.total_m*1.05;
+          let grado=paso(d,'larga_especifica');
+          const rango=A.demanda.dosisEspecificaSesion_km;
+          if(crece&&rango){
+            const [min,max]=rango;
+            grado=anterior?Math.min(grado,Math.max(0,(anterior.trabajo_m/1000-min)/Math.max(1,max-min))):Math.min(.2,grado);
+          }
+          let z=esp?proponer(d,'larga',{variante:'especifica',fase:'especifica',distancia_m:m,pasoIntermedio,progreso:grado}):null;
           const especial=!!z?.sesion;
           if(!especial)z=proponer(d,'larga',{distancia_m:m,pasoIntermedio});
           if(!z.sesion)continue;
@@ -7300,68 +7407,151 @@ const ATLASTRAINING = (() => {
           const familia=trasEspecifica&&taper&&!final&&P.dimensiones.toleranciaCalidad.indicio==='regular'?'umbral':i===3&&!taper&&!descarga&&j>0&&(d.fase==='desarrollo'||j%2===0)&&P.dimensiones.toleranciaCalidad.indicio==='regular'?'umbral':final||descarga?'aceleraciones':taper||d.fase==='especifica'?'ritmo_competicion':
             d.fase==='base'?'tempo':[['vo2','umbral'],['umbral','tempo'],['tempo','umbral'],['tempo','ritmo_competicion']][i][j%2];
           if(P.nivel==='N1'&&j<2)continue;
-          // Elegir repeticiones completas dentro de la ventana por nivel y tiempo disponible.
-          const ritmoU=(R.umbral?.min+R.umbral?.max)/2;
-          const minutosU=(taper?.5:1)*(12+8*Math.max(progreso,p.punto.calidad?.5:0));
-          const unidadU=!taper&&progreso>.7?1500:1000;
-          const repeticiones=Math.round(minutosU*60000/(ritmoU*unidadU));
-          const tramos=familia==='umbral'&&P.nivel==='N2'&&j!==cambio&&repeticiones>=2&&repeticiones<=8?
-            Array(repeticiones).fill(unidadU):null;
-          let z=proponer(d,familia,{...(tramos?{tramos_m:tramos}:{}),...(final?{tiempos_s:[20,20,20,20],recuperaciones:Array(3).fill({segundos:60})}:{}),contacto:taper||j===cambio,...(taper&&i>=2?{progreso:Math.min(1,sep(d.fecha,c.carrera)/28)}:{})});
-          if(!z.sesion&&tramos)z=proponer(d,familia,{contacto:taper});
-          if(!z.sesion&&!taper&&!descarga&&j!==cambio)z=proponer(d,familia,{progreso:0});
-          if(!z.sesion&&!final&&!descarga)z=proponer(d,familia,{contacto:true,progreso:0});
+          const previo=referencia(familia),grado=paso(d,familia);
+          const contacto=taper||j===cambio;
+          const opcionesDosis={contacto,progreso:grado};
+          // Aumentar densidad sólo con dosis estable y recuperación suficiente.
+          const densidad=regular&&!contacto&&!descarga&&w.tipo!=='consolidacion'&&previo&&
+            previo.decision==='mantenimiento'&&sep(previo.fecha,d.fecha)>=7&&sep(previo.fecha,d.fecha)<=21;
+          if(familia==='ritmo_competicion'&&previo&&!contacto&&previo.repeticiones>1&&grado>.6){
+            const rango=A.demanda.dosisEspecificaSesion_km;
+            if(rango&&previo.trabajo_m>=rango[0]*1000)opcionesDosis.tramos_m=[previo.trabajo_m];
+          }
+          if(final)Object.assign(opcionesDosis,{tiempos_s:[20,20,20,20],recuperaciones:Array(3).fill({segundos:60})});
+          let z={sesion:null};
+          if(familia==='umbral'&&R.umbral){
+            const ritmo=(R.umbral.min+R.umbral.max)/2;
+            const [min,max]=[[6,12],[12,20],[18,30],[25,40]][nivel];
+            const meta=(min+(max-min)*grado)*60000/ritmo*(contacto?.5:1);
+            const variantes=[];
+            for(const unidad of [1000,1500,2000,3000,800,600])for(let n=2;n<=8;n++){
+              const m=n*unidad;
+              if(m>meta*1.06||m<meta*.8||contacto&&unidad>1000)continue;
+              const mayor=previo&&unidad>previo.trabajo_m/previo.repeticiones;
+              if(mayor&&m>previo.trabajo_m*1.03&&
+                 (previo.decision!=='mantenimiento'||m>previo.trabajo_m*1.15||n<3))continue;
+              variantes.push({unidad,n,error:Math.abs(m-meta)+(unidad<1000?300:0)});
+            }
+            for(const v of variantes.sort((a,b)=>a.error-b.error)){
+              const compactar=densidad&&previo.trabajo_m===v.n*v.unidad&&previo.repeticiones===v.n;
+              const mantener=previo&&previo.decision==='densidad'&&previo.trabajo_m===v.n*v.unidad&&previo.repeticiones===v.n;
+              const extender=previo&&v.n<previo.repeticiones&&v.n*v.unidad>previo.trabajo_m;
+              const recuperaciones=extender?Array(v.n-1).fill({metros:Math.ceil(300*(previo.repeticiones-1)/(v.n-1)/50)*50}):
+                compactar||mantener?Array(v.n-1).fill({metros:250}):undefined;
+              z=proponer(d,familia,{...opcionesDosis,tramos_m:Array(v.n).fill(v.unidad),recuperaciones});
+              if(z.sesion)break;
+            }
+          }
+          if(!z.sesion)z=proponer(d,familia,opcionesDosis);
+          if(!z.sesion&&!contacto&&!descarga)z=proponer(d,familia,{progreso:0});
+          if(z.sesion&&previo&&!contacto&&['tempo','umbral','vo2','ritmo_competicion'].includes(familia)&&
+            z.trabajo_s>previo.trabajo_s*1.25+1){
+            z=proponer(d,familia,{progreso:0});
+          }
+          if(!z.sesion&&!final&&!descarga){z=proponer(d,familia,{contacto:true,progreso:0});if(z.sesion)d.contacto=true;}
+          if(z.sesion&&contacto)d.contacto=true;
           if(z.sesion){instalar(d,z,familia!=='aceleraciones');break;}
         }
       }
       const carreraDisponible=disponibles.length+fijas.length;
       const permiteFuerza=!fatiga&&!final&&carreraDisponible>=3&&!w.importantes.length;
-      if(permiteFuerza){
-        for(let k=0;k<2;k++){
-          if(libres().length<=plazas+(carreraDisponible===7?1:0))break;
-          const opciones=libres().filter(d=>fresco(d)&&(!taper||sep(d.fecha,p.inicioTaper)<7)&&
-            (!k||!descarga&&total<=4&&carreraDisponible>=6&&(d.fase==='base'&&experiencia>=4||d.fase==='desarrollo'&&i<2&&experiencia>=6)))
-            .sort((a,b)=>Math.abs(dia(a)-3)-Math.abs(dia(b)-3));
-          const d=opciones.find(x=>!x.limite_s||fuerzaSemanal(x.fase,experiencia,descarga,k).tiempo_s<=x.limite_s);
-          if(!d)break;
-          d.tipo='fuerza';d.sesion=fuerzaSemanal(d.fase,experiencia,descarga,k);fuerzas.push(d.fecha);
+      // 6.3.5.8.2. Comparar calendarios con las mismas sesiones clave y presupuesto.
+      const inicial=plazas,media=resto/Math.max(1,inicial),huecos=libres();
+      const musculo=new Map(),reserva=dias.length===7?1:0;
+      const opcionesF=[[]];
+      if(permiteFuerza&&dias.length-total>reserva){
+        for(const d of huecos){
+          if(!fresco(d)||(taper||d.fase==='taper')&&sep(d.fecha,p.inicioTaper)>=7||sep(d.fecha,c.carrera)<=7)continue;
+          const par=[0,1].map(k=>fuerzaSemanal(d.fase,experiencia,descarga,k));
+          musculo.set(d,par);
+          if(!d.limite_s||par[0].tiempo_s<=d.limite_s)opcionesF.push([d]);
+        }
+        if(!descarga&&!taper&&total<=4&&carreraDisponible>=6&&dias.length-total>=reserva+2)
+          for(const [a] of opcionesF.slice(1))for(const [b,par] of musculo){
+            if(b.fecha<=a.fecha||sep(a.fecha,b.fecha)<2||a.fase!==b.fase||b.limite_s&&par[1].tiempo_s>b.limite_s)continue;
+            if(a.fase==='base'&&experiencia>=4||a.fase==='desarrollo'&&i<2&&experiencia>=6)opcionesF.push([a,b]);
+          }
+      }
+      const anclas=dias.filter(x=>x.sesion?.tipo==='carrera');
+      const previos=fondosRealizados.slice(-3).map(x=>x.fecha);
+      const cache=new Map();
+      function rodajes(d,fs){
+        const ayer=sumar(d.fecha,-1),manana=sumar(d.fecha,1);
+        const tras=duros.includes(ayer)||fondos.includes(ayer),antes=duros.includes(manana)||fondos.includes(manana);
+        const fuerzaCerca=fs.some(x=>sep(x.fecha,d.fecha)===1)||fuerzas.includes(ayer);
+        const proteger=tras||antes||fatiga||fuerzaCerca||w.importantes.length||!fresco(d);
+        const key=d.fecha+'_'+!!proteger;
+        if(cache.has(key))return cache.get(key);
+        const lista=[];
+        const familias=tras||fatiga?['recuperacion','facil']:proteger||taper||descarga?['facil','recuperacion']:
+          i>=2?['medio_largo','aerobico','facil']:['aerobico','facil'];
+        const techo=Math.min(24000,resto,total>=3?Math.max(6000,w.ordinaria_m*.4):Infinity);
+        for(let m=P.nivel==='N1'&&media<4000?2000:4000;m<=techo;m+=2000){
+          for(const familia of familias){
+            if(familia==='medio_largo'&&(m<12000||m>=w.largaReferencia_m||distancia(d,fondos)<2))continue;
+            if(familia==='aerobico'&&m<media)continue;
+            const z=proponer(d,familia,{distancia_m:m,maximo_m:resto});
+            if(z.sesion?.distancia_m!==m)continue;
+            const objetivo=media*(tras||antes?.72:proteger?.9:!taper&&!descarga&&i>=2?1.32:1);
+            lista.push({z,m,desvio:(fondos.includes(manana)&&m>6000?4:0)+Math.abs(m-objetivo)/1000+((tras||antes)?Math.max(0,m-6000)/500:0)+(familia==='recuperacion'&&!tras&&!fatiga?4:0)});
+            break;
+          }
+        }
+        cache.set(key,lista);return lista;
+      }
+      let mejor=null,alternativas=0;
+      const preferible=(a,b)=>{for(let k=0;k<a.length;k++)if(a[k]!==b[k])return a[k]<b[k];return false;};
+      for(const fs of opcionesF){
+        const candidatos=huecos.filter(d=>!fs.includes(d));
+        const opciones=candidatos.map(d=>rodajes(d,fs));
+        // Conservar días distintos aunque sumen los mismos kilómetros.
+        let estados=[{lista:[],m:0,desvio:0,mask:0}];
+        for(const [k,d] of candidatos.entries()){
+          const nuevos=new Map();
+          for(const st of estados){
+            if(st.lista.length>=inicial)continue;
+            for(const {z,m,desvio} of opciones[k]){
+              const suma=st.m+m;if(suma>resto||z.familia==='medio_largo'&&st.lista.some(([,x])=>x.familia==='medio_largo'))continue;
+              const mask=st.mask|(1<<k),key=mask*1000000+suma;
+              const coste=st.desvio+desvio;
+              if(!nuevos.has(key)||coste<nuevos.get(key).desvio)
+                nuevos.set(key,{lista:[...st.lista,[d,z]],m:suma,desvio:coste,mask});
+            }
+          }
+          estados.push(...nuevos.values());
+        }
+        const porDias=new Map();
+        for(const st of estados){
+          const previo=porDias.get(st.mask);
+          // En descarga se puede ceder un tramo fácil antes de la larga.
+          const exceso=taper&&st.lista.some(([d,z])=>fondos.includes(sumar(d.fecha,1))&&z.sesion.distancia_m>6000);
+          const util=st.m-(exceso?2100:0);
+          if(!previo||util>previo.util)porDias.set(st.mask,{...st,util});
+        }
+        for(const st of porDias.values()){
+          alternativas++;
+          const correr=new Set([...previos,...anclas.map(d=>d.fecha),...st.lista.map(([d])=>d.fecha)]);
+          let rachas=0,proximidad=0,preferencia=0;
+          for(const d of dias)if(correr.has(d.fecha)&&correr.has(sumar(d.fecha,-1))&&correr.has(sumar(d.fecha,-2)))rachas++;
+          for(const [d,z] of st.lista){
+            const ayer=sumar(d.fecha,-1),manana=sumar(d.fecha,1);
+            if(fondos.includes(ayer))proximidad+=trasEspecifica?18:7;
+            if(fondos.includes(manana))proximidad+=2;
+            if(eventos.some(x=>x.carrera.importancia!=='entrenamiento'&&sep(x.fecha,d.fecha)===1))proximidad+=4;
+            if(correr.has(ayer))preferencia++;
+            if(final&&anclas.some(x=>x.tipo==='aceleraciones'&&sep(x.fecha,d.fecha)<2))proximidad+=4;
+            if(fondos.includes(manana)&&z.sesion.distancia_m>6000)proximidad+=4;
+            if(!patron.includes(dia(d)))preferencia++;
+            if(z.sesion.distancia_m>=12000&&distancia(d,fondos)<3)preferencia+=2;
+          }
+          for(const f of fs)preferencia+=Math.abs(dia(f)-3);
+          const orden=[inicial-st.lista.length,total<=4?rachas:0,trasEspecifica&&st.lista.some(([d])=>fondos.includes(sumar(d.fecha,-1)))?1:0,resto-st.m>Math.max(4000,w.entrenamiento_m*.12)?1:0,-fs.length,Math.floor(Math.max(0,resto-st.m-(taper&&!final?2000:0))/2000),proximidad,rachas,-st.m,st.desvio+preferencia*.35];
+          if(!mejor||preferible(orden,mejor.orden))mejor={...st,fs,orden};
         }
       }
-      // Comparar repartos de rodajes posibles por distancia total y preferencia de días.
-      const inicial=plazas,media=resto/Math.max(1,inicial);
-      let estados=new Map([['0/0',{lista:[],m:0,coste:0}]]);
-      for(const d of libres()){
-        if(!inicial)break;
-        const suave=!fresco(d)||fatiga||taper||descarga||w.importantes.length||fondos.includes(sumar(d.fecha,-1))||fondosRealizados.some(x=>x.fecha===sumar(d.fecha,-1));
-        const tras=duros.includes(sumar(d.fecha,-1))||fondos.includes(sumar(d.fecha,-1));
-        const tipos=tras||fatiga?['recuperacion','facil']:suave?['facil','recuperacion']:i>=2?['medio_largo','aerobico','facil']:['aerobico','facil'];
-        const variantes=new Map();
-        for(const familia of tipos)for(let km=P.nivel!=="N1"||media>=4000?4:2;km<=Math.min(24,resto/1000);km+=2){
-          const z=proponer(d,familia,{distancia_m:km*1000,maximo_m:resto});
-          if(!z.sesion||z.sesion.distancia_m!==km*1000||km*1000>Math.max(6000,w.ordinaria_m*.4)&&total>=3)continue;
-          if(total<=4&&fondos.includes(sumar(d.fecha,1))&&familia!=='facil'&&familia!=='recuperacion')continue;
-          if(familia==='medio_largo'&&(km<12||km*1000>=w.largaReferencia_m))continue;
-          if(familia==='aerobico'&&km*1000<media)continue;
-          if(!variantes.has(km))variantes.set(km,z);
-        }
-        const siguientes=new Map(estados);
-        for(const st of estados.values())for(const z of variantes.values()){
-          const m=st.m+z.sesion.distancia_m,n=st.lista.length+1;
-          if(n>inicial||m>resto)continue;
-          const objetivoDia=media*(fondos.includes(sumar(d.fecha,1))?.65:tras?.75:!suave&&i>=2&&dia(d)===4?1.45:1);
-          const pegada=eventos.some(x=>x.carrera.importancia!=='entrenamiento'&&sep(x.fecha,d.fecha)===1);
-          const seguido=fondosRealizados.some(x=>x.fecha===sumar(d.fecha,-1))&&fondosRealizados.some(x=>x.fecha===sumar(d.fecha,-2));
-          const juntoCalidad=final&&dias.some(x=>x.exigente&&!x.carrera&&sep(x.fecha,d.fecha)===1);
-          const serie=[-2,-1,1,2].map(n=>sumar(d.fecha,n)).map(f=>st.lista.some(([x])=>x.fecha===f)||fondosRealizados.some(x=>x.fecha===f)||dias.some(x=>x.fecha===f&&x.sesion?.tipo==='carrera'));
-          const tres=serie[0]&&serie[1]||serie[1]&&serie[2]||serie[2]&&serie[3];
-          const vispera=fondos.includes(sumar(d.fecha,1));
-          const coste=st.coste+(vispera&&total<=4?(taper?0:9)+Math.max(0,m-st.m-6000)/200:0)+(tres&&total<=4?42:0)+(juntoCalidad?4:0)+(seguido?10:0)+(fondos.includes(sumar(d.fecha,-1))?trasEspecifica?30:8:0)+(z.familia==='recuperacion'&&!tras&&!fatiga?5:0)+(pegada?8:0)+(st.lista.some(([x])=>sep(x.fecha,d.fecha)===1)?3:0)+(z.familia==='medio_largo'?-2:0)+Math.abs(z.sesion.distancia_m-objetivoDia)/1000+(patron.includes(dia(d))?0:2)+(dia(d)===5?2:0);
-          const key=n+'/'+m+(total<=4?'/'+d.fecha:'');
-          if(!siguientes.has(key)||siguientes.get(key).coste>coste)siguientes.set(key,{lista:[...st.lista,[d,z]],m,coste});
-        }
-        estados=siguientes;
+      for(const [k,d] of mejor.fs.entries()){
+        d.tipo='fuerza';d.sesion=musculo.get(d)[k];fuerzas.push(d.fecha);
       }
-      const mejor=[...estados.values()].sort((a,b)=>b.lista.length-a.lista.length||b.m-a.m||a.coste-b.coste)[0];
       for(const [d,z] of mejor.lista)instalar(d,z);
       // Recalcular el presupuesto de intensidad según días realmente cubiertos.
       if(dias.filter(x=>x.sesion?.tipo==='carrera').length<=3&&dias.filter(x=>x.exigente).length>1){
@@ -7377,9 +7567,10 @@ const ATLASTRAINING = (() => {
       }
       if(plazas||resto>=2000)notas.push('Carga reducida por disponibilidad, recuperación o dosis compatible.');
       const carreras=dias.filter(x=>x.sesion?.tipo==='carrera');
+      for(const d of dias)registrarEstimulo(registro,d,w.tipo);
       for(const d of carreras)fondosRealizados.push({fecha:d.fecha,metros:d.sesion.distancia_m});
       const volumen_m=carreras.reduce((s,x)=>s+x.sesion.distancia_m,0);
-      return {...w,dias,notas,volumen_m,frecuenciaCarrera:carreras.length,ocasionesExigentes:dias.filter(x=>x.exigente).length,
+      return {...w,dias,notas,alternativas,volumen_m,frecuenciaCarrera:carreras.length,ocasionesExigentes:dias.filter(x=>x.exigente).length,
         pendiente_m:w.total_m-volumen_m};
     });
     return {...p,semanas,estado:'distribucion'};
@@ -7391,7 +7582,7 @@ const ATLASTRAINING = (() => {
     const aviso=(grado,ambito,codigo,fecha,accion=null)=>incidencias.push({grado,ambito,codigo,fecha,accion});
     const meta=D.ritmo_s_km&&Math.round(D.ritmo_s_km);
     const objetivo=meta??R.carreras?.[c.distancia_m]?.min;
-    const porFase={},datos={entrada:ref.punto,pico_m:0,sostenido_m:null,larga_m:0,especifico_m:0,especifico_s:0,
+    const porFase={},datos={entrada:ref.punto,volumen:ref.volumen,pico_m:0,sostenido_m:null,larga_m:0,especifico_m:0,especifico_s:0,
       sesionesEspecificas:0,maxSesion_m:0,maxContinuo_m:0,enLargas_m:0,porFase};
     const sesiones=[],largasPrevias=(e.semanas||[]).flatMap(w=>w.carreras||[]).filter(x=>positivo(x.metros));
     let ultimo=null,anterior=null,ordinaria=ref.habitual_m,entrenos=0;
@@ -7582,6 +7773,19 @@ const ATLASTRAINING = (() => {
       aviso('importante','fase','sin_contacto',c.carrera);
     if(ref.taperDias>=7&&entrenamientos.length&&transcurridos(entrenamientos.at(-1).fecha,c.carrera)>3&&ref.punto.frecuencia>=3)
       aviso('importante','fase','inactividad',c.carrera);
+    // Reconstruir siempre desde los bloques finales, también tras autocorrecciones.
+    datos.progresion=[];
+    if(!incidencias.some(x=>x.grado==='critica'))
+      for(const w of borrador.semanas)for(const d of w.dias)registrarEstimulo(datos.progresion,d,w.tipo);
+    const agendaEstimulos=datos.progresion.length?borrador.semanas.flatMap(w=>w.dias):[];
+    for(const x of datos.progresion){
+      const siguiente=agendaEstimulos.find(y=>y.fecha>x.fecha&&(y.exigente||y.tipo==='larga'||y.tipo==='fuerza'));
+      x.diasHastaExigente=siguiente?transcurridos(x.fecha,siguiente.fecha):null;
+      const base=datos.progresion.find(y=>y.fecha===x.referencia);
+      if(!base||!['umbral','tempo','vo2','ritmo_competicion','larga_especifica'].includes(x.familia))continue;
+      if(x.trabajo_s>base.trabajo_s*1.25+1||x.reducida&&x.trabajo_s>base.trabajo_s*1.03)
+        aviso('importante','ciclo','salto_estimulo',x.fecha);
+    }
     if(!entrenos)aviso('critica','plan','sin_preparacion',c.inicio);
     if(cargas.length>=3)datos.sostenido_m=mediana(cargas.slice(-3));
     if(meta&&datos.pico_m<D.pico_m)aviso('menor','objetivo','pico_inferior_referencia',c.carrera);
@@ -7719,6 +7923,7 @@ const ATLASTRAINING = (() => {
       competicion:'Revisa las fechas y distancias de las competiciones.',
       salto_volumen:'Hay un aumento de volumen que conviene revisar.',
       salto_sesion:'Una sesión supera en más del 10 % la mayor distancia de los 30 días anteriores.',
+      salto_estimulo:'Revisa la progresión de la dosis respecto al último estímulo comparable.',
       sin_contacto:'Hay una semana de puesta a punto sin contacto de calidad. Revisa la recuperación.',
       fondo_repetido:'Varias tiradas concentran más del 45 % del volumen semanal. Revisa la recuperación antes de progresar.',
       racha_final:'Tres días consecutivos de carrera durante la puesta a punto.',
@@ -7752,6 +7957,14 @@ const ATLASTRAINING = (() => {
     const km=m=>(m/1000).toLocaleString('es-ES',{maximumFractionDigits:1});
     const ref=plan.analisis.demanda;
     const entrada=datos.entrada;
+    if(datos.volumen){
+      const v=datos.volumen;
+      v.picoPrescrito_m=datos.pico_m;v.sostenidoPrescrito_m=datos.sostenido_m;
+      v.diasPrescritos=informe.semanas.map(w=>w.frecuencia);
+      const detalle='Frecuencia de referencia: '+v.habitual+' días. '+v.motivo;
+      if(requiereRevision)avisos.push(detalle);
+      plan.semanas[0].notas.push(detalle);
+    }
     if(entrada&&requiereRevision)avisos.push('Inicio en '+plan.semanas[0].dias[0].fase.replace('especifica','fase específica')+
       ' ('+entrada.motivo+'). Medianas de 4 y 8 semanas: '+km(entrada.mediana4_m)+' y '+km(entrada.mediana8_m)+' km.');
     if(ref.pico_m&&(datos.pico_m<ref.pico_m||datos.larga_m<ref.larga_m)){
